@@ -29,7 +29,7 @@ export default async function SignInPage() {
         </div>
         <div className={styles.brandIntro}>
           <p>CASAL ODONTO</p>
-          <p>Portal de<br />Recursos Humanos</p>
+          <p>Portal de{" "}<br />Recursos Humanos</p>
         </div>
         <p className={styles.locations}>Sorocaba <span>·</span> Salto</p>
       </aside>
