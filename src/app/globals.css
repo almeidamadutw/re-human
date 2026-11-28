@@ -1,0 +1,23 @@
+:root {
+  color-scheme: light;
+  --ink: #182b30;
+  --muted: #526466;
+  --navy: #122c3b;
+  --accent: #246451;
+  --line: #dbe6e0;
+  --paper: #f3f6f2;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Manrope Variable", system-ui, sans-serif;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #b07827; outline-offset: 4px; }
+::selection { background: #d5eadc; color: #152d33; }

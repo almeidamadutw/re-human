@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { Dashboard } from "@/features/dashboard/dashboard";
+import { requireProfile } from "@/lib/auth/profile";
+import { signOutAction } from "@/lib/auth/actions";
+
+export const metadata: Metadata = { title: "Início" };
+export const dynamic = "force-dynamic";
+
+export default async function PanelPage() {
+  const profile = await requireProfile();
+  return (
+    <Dashboard
+      role={profile.role}
+      name={profile.fullName}
+      unit={profile.unitName}
+      signOutAction={signOutAction}
+    />
+  );
+}
