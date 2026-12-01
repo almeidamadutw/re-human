@@ -1,15 +1,9 @@
 .page {
-  --auth-navy: #18263e;
-  --auth-dark: #182a39;
-  --auth-text: #253b36;
-  --auth-muted: #566660;
-  --auth-sage: #cedec4;
-  --auth-surface: #f8f8f3;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   min-height: 100svh;
-  color: var(--auth-text);
-  background: var(--auth-surface);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .brand {
@@ -21,7 +15,7 @@
   overflow: hidden;
   padding: clamp(2rem, 6vw, 5.5rem);
   color: #f5f7ef;
-  background: radial-gradient(ellipse at 85% 95%, #29484a, transparent 65%), var(--auth-navy);
+  background: radial-gradient(ellipse at 85% 95%, var(--brand-deep), transparent 65%), var(--navy);
 }
 
 .brand::before,
@@ -43,16 +37,6 @@
   width: 112%;
 }
 
-.logo {
-  --brand-mark-size: 2.65rem;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-size: 1.12rem;
-  font-weight: 800;
-  letter-spacing: 0.105em;
-}
-
 .brandIntro {
   align-self: center;
   padding-block: 3rem;
@@ -60,7 +44,7 @@
 
 .brandIntro p:first-child {
   margin: 0 0 0.65rem;
-  color: var(--auth-sage);
+  color: var(--brand-lime);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -96,7 +80,7 @@
 
 .panel h1 {
   margin: 0 0 0.6rem;
-  color: var(--auth-dark);
+  color: var(--ink);
   font-size: clamp(1.9rem, 4vw, 2.7rem);
   font-weight: 650;
   line-height: 1.07;
@@ -106,7 +90,7 @@
 .intro,
 .preview p {
   margin: 0;
-  color: var(--auth-muted);
+  color: var(--muted);
   line-height: 1.6;
 }
 
@@ -132,7 +116,7 @@
   padding: 0.65rem 0.85rem;
   border: 1px solid #bcc8bf;
   border-radius: 0.58rem;
-  color: var(--auth-text);
+  color: var(--ink);
   background: white;
 }
 
@@ -147,13 +131,13 @@
   border: 0;
   border-radius: 0.58rem;
   color: #fff;
-  background: var(--auth-navy);
+  background: var(--navy);
   font-weight: 650;
   cursor: pointer;
 }
 
 .form button:hover {
-  background: #283e58;
+  background: var(--brand-deep);
 }
 
 .form button:disabled {
@@ -164,7 +148,7 @@
 .field input:focus-visible,
 .form button:focus-visible,
 .preview a:focus-visible {
-  outline: 2px solid #496e58;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -184,21 +168,21 @@
 
 .notice {
   margin: 1.85rem 0 0;
-  color: #335043;
-  background: #e5eee2;
+  color: var(--brand-deep);
+  background: var(--brand-tint);
 }
 
 .preview {
   margin-top: 1.85rem;
   padding-top: 1.4rem;
-  border-top: 1px solid #d4ded0;
+  border-top: 1px solid var(--line);
 }
 
 .preview a {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: #264838;
+  color: var(--accent);
   font-weight: 700;
   text-decoration: none;
 }

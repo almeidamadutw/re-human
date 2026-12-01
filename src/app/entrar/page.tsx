@@ -23,10 +23,7 @@ export default async function SignInPage() {
   return (
     <main className={styles.page}>
       <aside className={styles.brand} aria-label="RE-HUMAN">
-        <div className={styles.logo}>
-          <BrandMark />
-          <span>RE-HUMAN</span>
-        </div>
+        <BrandMark full />
         <div className={styles.brandIntro}>
           <p>CASAL ODONTO</p>
           <p>Portal de{" "}<br />Recursos Humanos</p>

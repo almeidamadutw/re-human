@@ -1,11 +1,14 @@
 :root {
   color-scheme: light;
-  --ink: #182b30;
-  --muted: #526466;
-  --navy: #122c3b;
-  --accent: #246451;
-  --line: #dbe6e0;
-  --paper: #f3f6f2;
+  --ink: #172a21;
+  --muted: #435a4c;
+  --navy: #111b17;
+  --accent: #16653b;
+  --line: #dce7de;
+  --paper: #f5f8f3;
+  --brand-lime: #c8f986;
+  --brand-tint: #edf7e9;
+  --brand-deep: #234735;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -19,5 +22,5 @@ body {
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid #b07827; outline-offset: 4px; }
-::selection { background: #d5eadc; color: #152d33; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+::selection { background: var(--brand-lime); color: var(--ink); }

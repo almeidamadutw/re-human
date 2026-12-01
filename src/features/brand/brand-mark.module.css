@@ -1,34 +1,21 @@
-.mark {
-  position: relative;
+.symbol,
+.logo {
+  display: block;
+  height: auto;
+}
+
+.symbol {
   flex: none;
-  width: var(--brand-mark-size, 1.65rem);
-  height: var(--brand-mark-size, 1.65rem);
-  border: 1px solid #8fa78d;
-  border-radius: 29%;
+  width: 1.8rem;
 }
 
-.mark span {
-  position: absolute;
-  width: 22%;
-  height: 48%;
-  border-radius: 1rem;
-  background: #cae1c0;
+.logo {
+  width: 8rem;
+  max-width: 100%;
 }
 
-.mark span:nth-child(1) {
-  top: 18%;
-  left: 21%;
-}
-
-.mark span:nth-child(2) {
-  right: 20%;
-  bottom: 18%;
-}
-
-.mark span:nth-child(3) {
-  top: 32%;
-  right: 28%;
-  width: 38%;
-  height: 20%;
-  transform: rotate(-36deg);
+@media (max-width: 46rem) {
+  .logo {
+    width: 6rem;
+  }
 }

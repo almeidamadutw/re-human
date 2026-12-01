@@ -43,31 +43,31 @@ export type DashboardModule = {
   title: string;
   description: string;
   icon: LucideIcon;
-  tone: "sage" | "blue" | "plum" | "amber";
+  tone: "mint" | "lime" | "emerald" | "forest";
 };
 
 const modulesByRole = {
   rh: [
-    { slug: "aprovacoes", title: "Aprovações", description: "Confira as solicitações da equipe.", icon: ClipboardCheck, tone: "sage" },
-    { slug: "colaboradores", title: "Colaboradores", description: "Consulte o cadastro da equipe.", icon: UsersRound, tone: "blue" },
-    { slug: "escalas", title: "Escalas", description: "Organize turnos, horários e intervalos.", icon: CalendarRange, tone: "plum" },
-    { slug: "ferias", title: "Férias", description: "Acompanhe períodos e solicitações.", icon: CalendarDays, tone: "blue" },
-    { slug: "ponto", title: "Ponto e jornada", description: "Confira registros e ajustes de jornada.", icon: Clock3, tone: "sage" },
-    { slug: "banco-de-horas", title: "Banco de horas", description: "Consulte saldos e compensações.", icon: Hourglass, tone: "amber" },
-    { slug: "ocorrencias", title: "Ocorrências", description: "Analise faltas, atrasos e justificativas.", icon: TriangleAlert, tone: "amber" },
-    { slug: "documentos", title: "Documentos", description: "Gerencie arquivos, termos e contratos.", icon: FolderClosed, tone: "sage" },
-    { slug: "curriculos-e-vagas", title: "Currículos e vagas", description: "Acompanhe a seleção e as vagas.", icon: BriefcaseBusiness, tone: "plum" },
-    { slug: "relatorios", title: "Relatórios", description: "Consulte informações da equipe.", icon: FileChartColumn, tone: "blue" },
+    { slug: "aprovacoes", title: "Aprovações", description: "Confira as solicitações da equipe.", icon: ClipboardCheck, tone: "forest" },
+    { slug: "colaboradores", title: "Colaboradores", description: "Consulte o cadastro da equipe.", icon: UsersRound, tone: "emerald" },
+    { slug: "escalas", title: "Escalas", description: "Organize turnos, horários e intervalos.", icon: CalendarRange, tone: "lime" },
+    { slug: "ferias", title: "Férias", description: "Acompanhe períodos e solicitações.", icon: CalendarDays, tone: "emerald" },
+    { slug: "ponto", title: "Ponto e jornada", description: "Confira registros e ajustes de jornada.", icon: Clock3, tone: "mint" },
+    { slug: "banco-de-horas", title: "Banco de horas", description: "Consulte saldos e compensações.", icon: Hourglass, tone: "lime" },
+    { slug: "ocorrencias", title: "Ocorrências", description: "Analise faltas, atrasos e justificativas.", icon: TriangleAlert, tone: "lime" },
+    { slug: "documentos", title: "Documentos", description: "Gerencie arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
+    { slug: "curriculos-e-vagas", title: "Currículos e vagas", description: "Acompanhe a seleção e as vagas.", icon: BriefcaseBusiness, tone: "emerald" },
+    { slug: "relatorios", title: "Relatórios", description: "Consulte informações da equipe.", icon: FileChartColumn, tone: "mint" },
   ],
   colaborador: [
-    { slug: "minha-escala", title: "Minha escala", description: "Veja seus horários, turnos e intervalos.", icon: CalendarRange, tone: "sage" },
-    { slug: "meu-ponto", title: "Meu ponto", description: "Consulte seus registros de jornada.", icon: Clock3, tone: "blue" },
-    { slug: "minhas-solicitacoes", title: "Minhas solicitações", description: "Acompanhe seus pedidos e justificativas.", icon: ClipboardList, tone: "plum" },
-    { slug: "minhas-ferias", title: "Minhas férias", description: "Consulte períodos e solicite férias.", icon: CalendarCheck2, tone: "blue" },
-    { slug: "meu-banco-de-horas", title: "Meu banco de horas", description: "Veja seu saldo e suas compensações.", icon: CalendarSync, tone: "amber" },
-    { slug: "meus-documentos", title: "Meus documentos", description: "Consulte seus arquivos, termos e contratos.", icon: FolderClosed, tone: "sage" },
-    { slug: "meus-dados", title: "Meus dados", description: "Consulte seus dados e informações de trabalho.", icon: UserRound, tone: "blue" },
-    { slug: "vagas", title: "Vagas internas", description: "Consulte as oportunidades divulgadas na clínica.", icon: BriefcaseBusiness, tone: "plum" },
+    { slug: "minha-escala", title: "Minha escala", description: "Veja seus horários, turnos e intervalos.", icon: CalendarRange, tone: "forest" },
+    { slug: "meu-ponto", title: "Meu ponto", description: "Consulte seus registros de jornada.", icon: Clock3, tone: "emerald" },
+    { slug: "minhas-solicitacoes", title: "Minhas solicitações", description: "Acompanhe seus pedidos e justificativas.", icon: ClipboardList, tone: "lime" },
+    { slug: "minhas-ferias", title: "Minhas férias", description: "Consulte períodos e solicite férias.", icon: CalendarCheck2, tone: "emerald" },
+    { slug: "meu-banco-de-horas", title: "Meu banco de horas", description: "Veja seu saldo e suas compensações.", icon: CalendarSync, tone: "lime" },
+    { slug: "meus-documentos", title: "Meus documentos", description: "Consulte seus arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
+    { slug: "meus-dados", title: "Meus dados", description: "Consulte seus dados e informações de trabalho.", icon: UserRound, tone: "mint" },
+    { slug: "vagas", title: "Vagas internas", description: "Consulte as oportunidades divulgadas na clínica.", icon: BriefcaseBusiness, tone: "emerald" },
   ],
 } satisfies Record<Role, readonly DashboardModule[]>;
 

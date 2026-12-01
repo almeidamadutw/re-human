@@ -26,6 +26,10 @@ No Supabase, a migração em `supabase/migrations` cria as unidades, os perfis e
 
 A tela inicial usa a mesma navegação de cards em ambos os perfis. Colaboradores e Meus Dados já consultam o banco de acordo com as permissões. Os outros cards mostram o status de cada módulo. Escalas, férias, documentos, ponto, aprovações e os demais processos terão implementação própria. A integração com o financeiro depende de definição posterior.
 
+## Identidade visual
+
+A marca completa aparece no login. Os painéis usam o globo da marca ao lado do nome RE-HUMAN, e o mesmo símbolo identifica a aba do navegador. As versões otimizadas para web ficam em `public/brand/`. A paleta de verde e carvão é compartilhada pelo login e pelos painéis.
+
 ```sh
 npm run build
 npm run typecheck
