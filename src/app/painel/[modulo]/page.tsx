@@ -11,7 +11,8 @@ export default async function PanelModulePage({ params, searchParams }: {
   params: Promise<{ modulo: string }>;
   searchParams: Promise<{ mes?: string | string[]; colaborador?: string | string[] }>;
 }) {
-  const [{ modulo }, { mes, colaborador }, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  const [{ modulo }, query, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
 
@@ -19,7 +20,7 @@ export default async function PanelModulePage({ params, searchParams }: {
   const staff = module.slug === "colaboradores" || managesShifts ? await getStaffDirectory() : [];
 
   if (!managesShifts && module.slug !== "minha-escala") {
-    return <ModulePage module={module} profile={profile} staff={staff} />;
+    return <ModulePage module={module} profile={profile} staff={staff} query={query} />;
   }
 
   const members = staff.filter((member) => member.role === "colaborador");

@@ -10,15 +10,22 @@ export default async function DemoModulePage({
   searchParams,
 }: {
   params: Promise<{ modulo: string }>;
-  searchParams: Promise<{ perfil?: string | string[]; mes?: string | string[]; colaborador?: string | string[] }>;
+  searchParams: Promise<{
+    perfil?: string | string[];
+    mes?: string | string[];
+    colaborador?: string | string[];
+    tipo?: string | string[];
+    data?: string | string[];
+  }>;
 }) {
-  const [{ modulo }, { perfil, mes, colaborador }] = await Promise.all([params, searchParams]);
+  const [{ modulo }, query] = await Promise.all([params, searchParams]);
+  const { perfil, mes, colaborador } = query;
   const profile = getDemoProfile(perfil);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
 
   if (module.slug !== "escalas" && module.slug !== "minha-escala") {
-    return <ModulePage module={module} profile={profile} staff={demoStaff} preview />;
+    return <ModulePage module={module} profile={profile} staff={demoStaff} query={query} preview />;
   }
 
   const members = demoStaff.filter((member) => member.role === "colaborador");
