@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarClock, Fingerprint, Layers3 } from "lucide-react";
+import { ArrowLeft, CalendarClock, Layers3 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { DashboardModule } from "@/features/dashboard/modules";
 import type { Profile, StaffMember } from "@/lib/auth/profile";
 import { StaffDirectory } from "./staff-directory";
+import { SelfProfile } from "./self-profile";
 import styles from "./module-page.module.css";
 
 type Props = {
@@ -10,9 +12,10 @@ type Props = {
   profile: Profile;
   staff: StaffMember[];
   preview?: boolean;
+  children?: ReactNode;
 };
 
-export function ModulePage({ module, profile, staff, preview }: Props) {
+export function ModulePage({ module, profile, staff, preview, children }: Props) {
   const home = preview ? `/demo?perfil=${profile.role}` : "/painel";
 
   return (
@@ -26,18 +29,10 @@ export function ModulePage({ module, profile, staff, preview }: Props) {
         <h1>{module.title}</h1>
         <p>{module.description}</p>
       </header>
-      {module.slug === "colaboradores" ? (
-        <StaffDirectory staff={staff} />
+      {children ?? (module.slug === "colaboradores" ? (
+        <StaffDirectory staff={staff} preview={preview} unitName={profile.unitName} />
       ) : module.slug === "meus-dados" ? (
-        <section className={styles.panel} aria-labelledby="profile-details">
-          <div className={styles.emblem}><Fingerprint aria-hidden="true" size={23} /></div>
-          <h2 id="profile-details">Seu perfil no RE-HUMAN</h2>
-          <dl className={styles.details}>
-            <div><dt>Nome</dt><dd>{profile.fullName}</dd></div>
-            <div><dt>Unidade</dt><dd>{profile.unitName}</dd></div>
-            <div><dt>Perfil de acesso</dt><dd>Colaborador</dd></div>
-          </dl>
-        </section>
+        <SelfProfile profile={profile} preview={preview} />
       ) : (
         <section className={styles.panel} aria-labelledby="module-status">
           <div className={styles.emblem}>
@@ -50,7 +45,7 @@ export function ModulePage({ module, profile, staff, preview }: Props) {
               : "Esta área já tem um lugar no painel. As ações e os registros serão liberados em uma próxima etapa."}
           </p>
         </section>
-      )}
+      ))}
     </main>
   );
 }

@@ -24,7 +24,15 @@ No Supabase, a migração em `supabase/migrations` cria as unidades, os perfis e
 
 ## Escopo da primeira versão
 
-A tela inicial usa a mesma navegação de cards em ambos os perfis. Colaboradores e Meus Dados já consultam o banco de acordo com as permissões. Os outros cards mostram o status de cada módulo. Escalas, férias, documentos, ponto, aprovações e os demais processos terão implementação própria. A integração com o financeiro depende de definição posterior.
+A tela inicial usa a mesma navegação de cards em ambos os perfis. Os módulos de férias, documentos, ponto, banco de horas e aprovações serão implementados em etapas posteriores.
+
+## Colaboradores e escalas
+
+- Em **Colaboradores**, o RH busca pessoas da unidade, filtra por situação, abre o perfil e acessa a escala de um colaborador ativo.
+- Em **Escalas**, o RH filtra por mês e colaborador e pode cadastrar, corrigir horários ou cancelar um turno. A primeira versão aceita um turno ativo por pessoa e dia, com entrada e saída no mesmo dia e intervalo opcional.
+- Em **Meus dados**, o colaborador pode conferir o próprio perfil e abrir **Minha escala**, onde vê somente os turnos ativos atribuídos a ele.
+- A migração `create_shifts` cria as regras de acesso e mantém turnos cancelados no banco. Em produção são necessários perfis de RH e colaborador ativos e vinculados à unidade.
+- A demonstração permite simular o fluxo com dados fictícios. As alterações ficam disponíveis na aba em uso ao alternar entre os dois perfis.
 
 ## Identidade visual
 

@@ -1,13 +1,47 @@
 import { notFound } from "next/navigation";
 import { getModule } from "@/features/dashboard/modules";
 import { ModulePage } from "@/features/portal/module-page";
+import { cancelShift, saveShift } from "@/features/shifts/actions";
+import { getShifts } from "@/features/shifts/data";
+import { ShiftScreen } from "@/features/shifts/shift-screen";
+import { getShiftPeriod } from "@/features/shifts/validation";
 import { getStaffDirectory, requireProfile } from "@/lib/auth/profile";
 
-export default async function PanelModulePage({ params }: { params: Promise<{ modulo: string }> }) {
-  const [{ modulo }, profile] = await Promise.all([params, requireProfile()]);
+export default async function PanelModulePage({ params, searchParams }: {
+  params: Promise<{ modulo: string }>;
+  searchParams: Promise<{ mes?: string | string[]; colaborador?: string | string[] }>;
+}) {
+  const [{ modulo }, { mes, colaborador }, profile] = await Promise.all([params, searchParams, requireProfile()]);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
 
-  const staff = module.slug === "colaboradores" ? await getStaffDirectory() : [];
-  return <ModulePage module={module} profile={profile} staff={staff} />;
+  const managesShifts = module.slug === "escalas";
+  const staff = module.slug === "colaboradores" || managesShifts ? await getStaffDirectory() : [];
+
+  if (!managesShifts && module.slug !== "minha-escala") {
+    return <ModulePage module={module} profile={profile} staff={staff} />;
+  }
+
+  const members = staff.filter((member) => member.role === "colaborador");
+  const selectedEmployeeId = managesShifts
+    ? members.find((member) => member.id === colaborador)?.id
+    : profile.id;
+  const { month, today } = getShiftPeriod(mes);
+  const { shifts, loadError } = await getShifts(profile, month, selectedEmployeeId);
+
+  return (
+    <ModulePage module={module} profile={profile} staff={staff}>
+      <ShiftScreen
+        mode={profile.role}
+        month={month}
+        today={today}
+        shifts={shifts}
+        loadError={loadError}
+        members={managesShifts ? members : undefined}
+        selectedEmployeeId={selectedEmployeeId}
+        saveAction={managesShifts ? saveShift : undefined}
+        cancelAction={managesShifts ? cancelShift : undefined}
+      />
+    </ModulePage>
+  );
 }

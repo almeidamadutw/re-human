@@ -1,19 +1,44 @@
 import { notFound } from "next/navigation";
 import { getModule } from "@/features/dashboard/modules";
-import { demoStaff, getDemoProfile } from "@/features/portal/demo";
+import { demoStaff, getDemoProfile, getDemoShifts } from "@/features/portal/demo";
 import { ModulePage } from "@/features/portal/module-page";
+import { ShiftScreen } from "@/features/shifts/shift-screen";
+import { getShiftPeriod } from "@/features/shifts/validation";
 
 export default async function DemoModulePage({
   params,
   searchParams,
 }: {
   params: Promise<{ modulo: string }>;
-  searchParams: Promise<{ perfil?: string | string[] }>;
+  searchParams: Promise<{ perfil?: string | string[]; mes?: string | string[]; colaborador?: string | string[] }>;
 }) {
-  const [{ modulo }, { perfil }] = await Promise.all([params, searchParams]);
+  const [{ modulo }, { perfil, mes, colaborador }] = await Promise.all([params, searchParams]);
   const profile = getDemoProfile(perfil);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
 
-  return <ModulePage module={module} profile={profile} staff={demoStaff} preview />;
+  if (module.slug !== "escalas" && module.slug !== "minha-escala") {
+    return <ModulePage module={module} profile={profile} staff={demoStaff} preview />;
+  }
+
+  const members = demoStaff.filter((member) => member.role === "colaborador");
+  const selectedEmployeeId = profile.role === "rh"
+    ? members.find((member) => member.id === colaborador)?.id
+    : profile.id;
+  const { month, today } = getShiftPeriod(mes);
+  const demoShifts = getDemoShifts(month);
+
+  return (
+    <ModulePage module={module} profile={profile} staff={demoStaff} preview>
+      <ShiftScreen
+        mode={profile.role}
+        month={month}
+        today={today}
+        shifts={profile.role === "rh" ? demoShifts : demoShifts.filter((shift) => shift.employeeId === profile.id)}
+        members={profile.role === "rh" ? members : undefined}
+        selectedEmployeeId={selectedEmployeeId}
+        preview
+      />
+    </ModulePage>
+  );
 }
