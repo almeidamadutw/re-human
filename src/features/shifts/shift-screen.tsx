@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { CalendarDays, Clock3, Pencil, Plus, Trash2 } from "lucide-react";
+import { ShiftCalendar } from "./shift-calendar";
 import type { Shift, ShiftActionState, ShiftMember, ShiftValues } from "./types";
 import { getMonthRange, readShiftValues } from "./validation";
 import styles from "./shift-screen.module.css";
@@ -67,23 +68,21 @@ function timeRange(start: string, end: string): string {
   return `${start.slice(0, 5)} às ${end.slice(0, 5)}`;
 }
 
-function MonthFilter({ mode, month, members, selectedEmployeeId, preview }: Pick<Props, "mode" | "month" | "members" | "selectedEmployeeId" | "preview">) {
+function MonthFilter({ month, members, selectedEmployeeId, preview }: Pick<Props, "month" | "members" | "selectedEmployeeId" | "preview">) {
   return (
     <form method="get" className={styles.filters} aria-label="Filtros da escala">
-      {preview && <input type="hidden" name="perfil" value={mode} />}
+      {preview && <input type="hidden" name="perfil" value="rh" />}
       <label className={styles.field}>
         Mês
         <input key={month} type="month" name="mes" defaultValue={month} required />
       </label>
-      {mode === "rh" && (
-        <label className={styles.field}>
-          Colaborador
-          <select key={selectedEmployeeId ?? "todos"} name="colaborador" defaultValue={selectedEmployeeId ?? ""}>
-            <option value="">Todas as pessoas</option>
-            {members?.map((member) => <option key={member.id} value={member.id}>{member.fullName}</option>)}
-          </select>
-        </label>
-      )}
+      <label className={styles.field}>
+        Colaborador
+        <select key={selectedEmployeeId ?? "todos"} name="colaborador" defaultValue={selectedEmployeeId ?? ""}>
+          <option value="">Todas as pessoas</option>
+          {members?.map((member) => <option key={member.id} value={member.id}>{member.fullName}</option>)}
+        </select>
+      </label>
       <button type="submit" className={styles.secondary}>Filtrar</button>
     </form>
   );
@@ -256,9 +255,14 @@ export function ShiftScreen({ mode, month, shifts, members = [], selectedEmploye
   const list = allShifts.filter((shift) => shift.date >= start && shift.date < end && (
     mode === "rh" ? !selectedEmployeeId || shift.employeeId === selectedEmployeeId : shift.employeeId === selectedEmployeeId
   )).sort((first, second) => first.date.localeCompare(second.date) || first.startsAt.localeCompare(second.startsAt));
+
+  if (mode === "colaborador") {
+    return <ShiftCalendar key={month} month={month} today={today} shifts={list} preview={preview} loadError={loadError} />;
+  }
+
   const membersById = new Map(members.map((member) => [member.id, member]));
   const activeMembers = members.filter((member) => member.active);
-  const editable = mode === "rh" && !loadError && (preview || Boolean(saveAction && cancelAction));
+  const editable = !loadError && (preview || Boolean(saveAction && cancelAction));
 
   function persistDemo(next: DemoChanges) {
     sessionStorage.setItem(demoKey, JSON.stringify(next));
@@ -356,7 +360,7 @@ export function ShiftScreen({ mode, month, shifts, members = [], selectedEmploye
 
   return (
     <div className={styles.screen}>
-      <MonthFilter mode={mode} month={month} members={members} selectedEmployeeId={selectedEmployeeId} preview={preview} />
+      <MonthFilter month={month} members={members} selectedEmployeeId={selectedEmployeeId} preview={preview} />
 
       {editable && (
         <div className={styles.toolbar}>
@@ -379,7 +383,7 @@ export function ShiftScreen({ mode, month, shifts, members = [], selectedEmploye
         <header className={styles.listHeading}>
           <div>
             <h2 id="shift-list-title" ref={listTitle} tabIndex={-1}>{monthFormat.format(localDate(start))}</h2>
-            <p className={styles.muted}>{mode === "rh" && !selectedEmployeeId ? "Escala da equipe" : mode === "rh" ? "Escala do colaborador" : "Seus horários programados"}</p>
+            <p className={styles.muted}>{selectedEmployeeId ? "Escala do colaborador" : "Escala da equipe"}</p>
           </div>
           {!loadError && list.length > 0 && <span className={styles.count}>{list.length === 1 ? "1 turno" : `${list.length} turnos`}</span>}
         </header>
@@ -389,7 +393,7 @@ export function ShiftScreen({ mode, month, shifts, members = [], selectedEmploye
           <ul className={styles.list} role="list">
             {list.map((shift) => {
               const member = membersById.get(shift.employeeId);
-              return <ShiftRow key={shift.id} shift={shift} memberLabel={mode === "rh" ? member?.fullName ?? "Colaborador" : undefined}
+              return <ShiftRow key={shift.id} shift={shift} memberLabel={member?.fullName ?? "Colaborador"}
                 editable={editable && Boolean(member?.active)} onEdit={showEditor} onCancel={cancel} />;
             })}
           </ul>
