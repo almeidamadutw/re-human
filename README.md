@@ -16,6 +16,8 @@ Abra [localhost:3000](http://localhost:3000). A [demonstração](http://localhos
 
 ## Acessos
 
+No login, os links de recuperação e de primeiro acesso registram os pedidos na Central de Suporte do CC-ONE HUB. No painel real, **Menu → Central de suporte** abre a mesma central com RE-HUMAN e a unidade selecionados.
+
 - **RH**: consulta perfis da sua unidade, incluindo inativos, pela área Colaboradores.
 - **Colaborador**: acessa o próprio perfil ativo e a própria unidade.
 - **Perfil inativo ou ausente**: acesso ao painel bloqueado. A aplicação não cria privilégios a partir de metadados editáveis por usuários.

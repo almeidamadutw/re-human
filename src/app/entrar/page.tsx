@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "@/features/brand/brand-mark";
 import { getSupabaseConfig } from "@/lib/auth/config";
 import { getProfile } from "@/lib/auth/profile";
+import { supportHref } from "@/lib/support-href";
 import { SignInForm } from "./sign-in-form";
 import styles from "./sign-in.module.css";
 
@@ -42,6 +43,13 @@ export default async function SignInPage() {
               O acesso às contas está indisponível neste ambiente.
             </p>
           )}
+
+          <div className={styles.preview}>
+            <a href={supportHref("alteracao_senha")}>
+              Solicitar recuperação de senha <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+            <p><a href={supportHref("ativacao_acesso")}>Solicitar primeiro acesso</a></p>
+          </div>
 
           <div className={styles.preview}>
             <Link href="/demo">
