@@ -1,0 +1,232 @@
+.panel {
+  margin-top: 1rem;
+  padding: clamp(0.75rem, 4vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: white;
+}
+
+.navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.navigation h2 {
+  margin: 0;
+  font-size: clamp(1rem, 3.7vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.navigation h2::first-letter {
+  text-transform: uppercase;
+}
+
+.monthLink {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #baccbe;
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--brand-deep);
+  text-decoration: none;
+}
+
+.monthLink:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.monthLink:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.18rem, 1vw, 0.45rem);
+}
+
+.weekday {
+  padding-block: 0.23rem;
+  color: var(--muted);
+  font-size: clamp(0.65rem, 2.7vw, 0.76rem);
+  font-weight: 750;
+  text-align: center;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: clamp(2.35rem, 9vw, 3rem);
+  place-items: center;
+  padding: 0 0 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(0.78rem, 3vw, 0.94rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.day:hover,
+.day[data-shift="true"] {
+  background: var(--brand-tint);
+}
+
+.day[aria-current="date"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.day[aria-pressed="true"] {
+  background: var(--brand-deep);
+  color: white;
+}
+
+.day[aria-pressed="true"][aria-current="date"] {
+  border-color: var(--brand-lime);
+  box-shadow: inset 0 0 0 1px var(--brand-lime);
+}
+
+.day:focus-visible {
+  z-index: 1;
+  outline-offset: 1px;
+}
+
+.day[data-shift="true"]::after,
+.dot {
+  width: 0.32rem;
+  height: 0.32rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.day[data-shift="true"]::after {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  content: "";
+}
+
+.day[aria-pressed="true"][data-shift="true"]::after {
+  background: var(--brand-lime);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.7rem;
+  min-height: 2.25rem;
+  margin-block: 0.5rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.legend span,
+.legend a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend a {
+  min-height: 2.25rem;
+  border-radius: 0.25rem;
+  color: var(--accent);
+  font-weight: 800;
+  text-underline-offset: 0.15em;
+}
+
+.details {
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--paper);
+}
+
+.details h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  color: var(--brand-deep);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.details h3 svg {
+  flex: none;
+}
+
+.details h3 time::first-letter {
+  text-transform: uppercase;
+}
+
+.details p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.times {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.55rem 1.4rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.times dt {
+  color: var(--muted);
+}
+
+.times dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.6rem;
+  background: #fff1f0;
+  color: #852d2b;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.keyboardHint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 24rem) {
+  .times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .interval {
+    grid-column: 1 / -1;
+  }
+}

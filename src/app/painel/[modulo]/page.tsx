@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { getAttendanceData } from "@/features/attendance/data";
+import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
 import { ModulePage } from "@/features/portal/module-page";
 import { cancelShift, saveShift } from "@/features/shifts/actions";
@@ -11,15 +13,37 @@ export default async function PanelModulePage({ params, searchParams }: {
   params: Promise<{ modulo: string }>;
   searchParams: Promise<{ mes?: string | string[]; colaborador?: string | string[] }>;
 }) {
-  const [{ modulo }, { mes, colaborador }, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  const [{ modulo }, query, profile] = await Promise.all([params, searchParams, requireProfile()]);
+  const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "ponto" || module.slug === "meu-ponto") {
+    const staff = profile.role === "rh"
+      ? (await getStaffDirectory()).filter((member) => member.role === "colaborador")
+      : undefined;
+    const selectedEmployeeId = staff?.find((member) => member.id === colaborador)?.id;
+    const { month } = getShiftPeriod(mes);
+    const { punches, error } = await getAttendanceData(profile, month, selectedEmployeeId);
+
+    return (
+      <ModulePage module={module} profile={profile} staff={staff ?? []}>
+        <ImportedAttendanceScreen
+          month={month}
+          punches={punches}
+          error={error}
+          staff={staff}
+          selectedEmployeeId={selectedEmployeeId}
+        />
+      </ModulePage>
+    );
+  }
 
   const managesShifts = module.slug === "escalas";
   const staff = module.slug === "colaboradores" || managesShifts ? await getStaffDirectory() : [];
 
   if (!managesShifts && module.slug !== "minha-escala") {
-    return <ModulePage module={module} profile={profile} staff={staff} />;
+    return <ModulePage module={module} profile={profile} staff={staff} query={query} />;
   }
 
   const members = staff.filter((member) => member.role === "colaborador");

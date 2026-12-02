@@ -60,7 +60,7 @@ const modulesByRole = {
     { slug: "relatorios", title: "Relatórios", description: "Consulte informações da equipe.", icon: FileChartColumn, tone: "mint" },
   ],
   colaborador: [
-    { slug: "minha-escala", title: "Minha escala", description: "Veja seus horários, turnos e intervalos.", icon: CalendarRange, tone: "forest" },
+    { slug: "minha-escala", title: "Minha escala", description: "Consulte seus turnos e intervalos no calendário.", icon: CalendarRange, tone: "forest" },
     { slug: "meu-ponto", title: "Meu ponto", description: "Consulte seus registros de jornada.", icon: Clock3, tone: "emerald" },
     { slug: "minhas-solicitacoes", title: "Minhas solicitações", description: "Acompanhe seus pedidos e justificativas.", icon: ClipboardList, tone: "lime" },
     { slug: "minhas-ferias", title: "Minhas férias", description: "Consulte períodos e solicite férias.", icon: CalendarCheck2, tone: "emerald" },

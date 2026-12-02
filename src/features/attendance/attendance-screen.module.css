@@ -1,0 +1,266 @@
+.screen {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.panel {
+  padding: clamp(0.8rem, 4vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: white;
+}
+
+.panelHeading,
+.rowHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.75rem;
+}
+
+.panelHeading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.monthTitle::first-letter {
+  text-transform: uppercase;
+}
+
+.demo,
+.count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+}
+
+.field {
+  display: grid;
+  flex: 1 1 10rem;
+  min-width: 0;
+  gap: 0.35rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #aebfb3;
+  border-radius: 0.6rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.filterButton,
+.request {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.filterButton {
+  background: var(--brand-deep);
+  color: white;
+}
+
+.filterButton:hover {
+  background: var(--navy);
+}
+
+.list {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  gap: 0.7rem;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.markingDate {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 0.42rem;
+  color: var(--brand-deep);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.markingDate svg,
+.integration svg,
+.request svg {
+  flex: none;
+}
+
+.markingDate div {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.markingDate time::first-letter {
+  text-transform: uppercase;
+}
+
+.markingDate strong {
+  color: var(--ink);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.45rem;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.status[data-status="incompleto"] {
+  background: #f8f0d9;
+  color: #674713;
+}
+
+.status[data-status="em-revisao"] {
+  background: #ece9f6;
+  color: #51406c;
+}
+
+.markings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--paper);
+  font-size: 0.82rem;
+}
+
+.markings dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+.markings dd {
+  margin: 0.2rem 0 0;
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.importedTimes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importedTimes li {
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.45rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.missing {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.request {
+  justify-self: start;
+  border-color: #baccbe;
+  background: white;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.request:hover {
+  background: var(--brand-tint);
+}
+
+.empty,
+.integration {
+  margin: 0.85rem 0 0;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.integration {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.integration svg,
+.integration h3 {
+  color: var(--brand-deep);
+}
+
+.integration h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.integration p {
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 32rem) {
+  .markings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
