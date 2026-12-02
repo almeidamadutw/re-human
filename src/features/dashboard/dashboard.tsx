@@ -39,7 +39,7 @@ export function Dashboard({ role, name, preview = false, unit, signOutAction }: 
   return (
     <div className={styles.dashboard}>
       <a className={styles.skipLink} href="#conteudo">Ir para o conteúdo</a>
-      <DashboardHeader homeHref={homeHref} preview={preview} signOutAction={signOutAction} />
+      <DashboardHeader homeHref={homeHref} preview={preview} unit={unit} signOutAction={signOutAction} />
       <main className={styles.main} id="conteudo" tabIndex={-1}>
         {preview && (
           <div className={styles.previewBar}>

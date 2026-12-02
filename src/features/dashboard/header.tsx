@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, Home, LayoutGrid, LogIn, LogOut, Menu, X } from "lucide-react";
+import { Bell, Home, LayoutGrid, LifeBuoy, LogIn, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/features/brand/brand-mark";
+import { supportHref } from "@/lib/support-href";
 import styles from "./dashboard.module.css";
 
 type Panel = "menu" | "notificacoes";
@@ -11,10 +12,11 @@ type Panel = "menu" | "notificacoes";
 type HeaderProps = {
   homeHref: string;
   preview: boolean;
+  unit?: string;
   signOutAction?: () => Promise<void>;
 };
 
-export function DashboardHeader({ homeHref, preview, signOutAction }: HeaderProps) {
+export function DashboardHeader({ homeHref, preview, unit, signOutAction }: HeaderProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -65,6 +67,11 @@ export function DashboardHeader({ homeHref, preview, signOutAction }: HeaderProp
             <Link href={`${homeHref}#areas`} onClick={() => setPanel(null)}>
               <LayoutGrid aria-hidden size={17} /> Áreas do painel
             </Link>
+            {!preview && (
+              <a href={supportHref(undefined, unit)}>
+                <LifeBuoy aria-hidden size={17} /> Central de suporte
+              </a>
+            )}
             {signOutAction && (
               <form action={signOutAction}>
                 <button type="submit"><LogOut aria-hidden size={17} /> Sair</button>

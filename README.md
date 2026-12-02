@@ -16,11 +16,15 @@ Abra [localhost:3000](http://localhost:3000). A [demonstração](http://localhos
 
 ## Acessos
 
+No login, os links de recuperação e de primeiro acesso registram os pedidos na Central de Suporte do CEO Club One. No painel real, **Menu → Central de suporte** abre a central com RE-HUMAN e a unidade selecionados.
+
 - **RH**: consulta perfis da sua unidade, incluindo inativos, pela área Colaboradores.
 - **Colaborador**: acessa o próprio perfil ativo e a própria unidade.
 - **Perfil inativo ou ausente**: acesso ao painel bloqueado. A aplicação não cria privilégios a partir de metadados editáveis por usuários.
 
-No Supabase, a migração em `supabase/migrations` cria as unidades, os perfis e as políticas de leitura. Para habilitar um acesso, um administrador autorizado cria a conta em **Authentication → Users** e vincula o mesmo ID a um registro de `public.profiles` com nome, função (`rh` ou `colaborador`), unidade (`sorocaba` ou `salto`) e situação ativa. O provisionamento ainda é administrativo. Mantenha o cadastro público desabilitado para um ambiente de uso interno.
+No CEO Club One, **Central de Suporte → Acessos → RE-HUMAN** consulta as contas por unidade. Com o chamado aprovado, o suporte cria a conta, emite um código individual ou altera nome, perfil e situação. A transferência de unidade está disponível para contas sem ponto ou escala registrados. Antes de promover um colaborador para RH, revise os turnos atuais e futuros.
+
+Entregue o código de uso único à pessoa em um canal privado. Ela define a senha em **Entrar → Usar código**, com o e-mail vinculado à conta. Consulte [a administração central de acessos](docs/administracao-central.md) para configurar e validar a integração.
 
 ## Escopo da primeira versão
 
