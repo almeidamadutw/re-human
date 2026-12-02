@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowUpRight, CalendarDays, Clock3 } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { demoStaff } from "@/features/portal/demo";
+import { AttendanceFilters } from "./attendance-filters";
 import styles from "./attendance-screen.module.css";
 
 type Role = "rh" | "colaborador";
@@ -84,34 +85,26 @@ function MarkingRow({ marking, month, role }: { marking: Marking; month: string;
   );
 }
 
-export function AttendanceScreen({ role, month, preview }: { role: Role; month: string; preview: boolean }) {
+export function AttendanceScreen({ role, month }: { role: Role; month: string }) {
   const title = useId();
   const monthTitle = useId();
   const [employee, setEmployee] = useState("");
   const [status, setStatus] = useState("");
   const isRh = role === "rh";
-  const showFilters = preview && isRh;
-  const markings = preview ? demoMarkings.filter((marking) => (
+  const markings = demoMarkings.filter((marking) => (
     (isRh ? !employee || marking.employeeId === employee : marking.employeeId === myDemoId) &&
     (!status || marking.status === status)
-  )) : [];
+  ));
 
   return (
     <div className={styles.screen}>
       <section className={styles.panel} aria-labelledby={title}>
         <header className={styles.panelHeading}>
           <h2 id={title}>Espelho de ponto</h2>
-          {preview && <span className={styles.demo} role="note">Marcações simuladas</span>}
+          <span className={styles.demo} role="note">Marcações simuladas</span>
         </header>
-        <form className={styles.controls} method="get" aria-label="Selecionar mês do espelho de ponto">
-          {preview && <input type="hidden" name="perfil" value={role} />}
-          <label className={styles.field}>
-            Mês
-            <input name="mes" type="month" key={month} defaultValue={month} min="2000-01" max="2099-12" required />
-          </label>
-          <button className={styles.filterButton} type="submit">Exibir mês</button>
-        </form>
-        {showFilters && (
+        <AttendanceFilters month={month} demoRole={role} />
+        {isRh && (
           <div className={styles.controls}>
             <label className={styles.field}>
               Colaborador
@@ -134,24 +127,14 @@ export function AttendanceScreen({ role, month, preview }: { role: Role; month: 
       <section className={styles.panel} aria-labelledby={monthTitle}>
         <header className={styles.panelHeading}>
           <h2 id={monthTitle} className={styles.monthTitle}>{monthFormat.format(calendarDate(`${month}-01`))}</h2>
-          {preview && <span className={styles.count} role="status">{markings.length} {markings.length === 1 ? "registro" : "registros"}</span>}
+          <span className={styles.count} role="status">{markings.length} {markings.length === 1 ? "registro" : "registros"}</span>
         </header>
-        {preview && markings.length > 0 && (
+        {markings.length > 0 ? (
           <ul className={styles.list} role="list">
             {markings.map((marking) => <MarkingRow key={`${marking.employeeId}-${marking.day}`} marking={marking} month={month} role={role} />)}
           </ul>
-        )}
-        {preview && markings.length === 0 && <p className={styles.empty}>Nenhuma marcação encontrada para os filtros selecionados.</p>}
-        {!preview && (
-          <div className={styles.integration}>
-            <Clock3 size={21} aria-hidden="true" />
-            <div>
-              <h3>Integração de ponto pendente</h3>
-              <p>{isRh
-                ? "As marcações da equipe aparecerão aqui após a integração com o sistema de ponto."
-                : "Suas marcações aparecerão aqui quando a unidade integrar o sistema de ponto."}</p>
-            </div>
-          </div>
+        ) : (
+          <p className={styles.empty}>Nenhuma marcação encontrada para os filtros selecionados.</p>
         )}
       </section>
     </div>

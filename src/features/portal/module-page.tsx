@@ -30,7 +30,7 @@ function ModuleContent({ module, profile, staff, preview = false, query }: Omit<
       return <SelfProfile profile={profile} preview={preview} />;
     case "ponto":
     case "meu-ponto":
-      return <AttendanceScreen role={role} month={getShiftPeriod(query?.mes).month} preview={preview} />;
+      return preview && <AttendanceScreen role={role} month={getShiftPeriod(query?.mes).month} />;
     case "banco-de-horas":
     case "meu-banco-de-horas":
       return <HourBankScreen role={role} month={getShiftPeriod(query?.mes).month} preview={preview} />;

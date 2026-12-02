@@ -189,6 +189,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.importedTimes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.importedTimes li {
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.45rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
 .missing {
   color: var(--muted);
   font-weight: 650;

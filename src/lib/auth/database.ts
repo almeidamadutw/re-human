@@ -29,6 +29,17 @@ type ShiftRow = {
 
 type ShiftTimes = Pick<ShiftRow, "starts_at" | "ends_at" | "break_starts_at" | "break_ends_at">;
 
+type AttendancePunchRow = {
+  unit_id: string;
+  employee_id: string;
+  punch_date: string;
+  punch_time: string;
+  imported_at: string;
+  imported_by: string | null;
+};
+
+type AttendancePunchInput = Pick<AttendancePunchRow, "employee_id" | "punch_date" | "punch_time">;
+
 export type Database = {
   public: {
     Tables: {
@@ -58,9 +69,20 @@ export type Database = {
         Update: Partial<ShiftTimes & Pick<ShiftRow, "cancelled_at">>;
         Relationships: [];
       };
+      attendance_punches: {
+        Row: AttendancePunchRow;
+        Insert: AttendancePunchInput & Pick<AttendancePunchRow, "unit_id">;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      process_attendance_punch_import: {
+        Args: { request_unit_id: string; request_punches: AttendancePunchInput[]; commit_import: boolean };
+        Returns: number;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

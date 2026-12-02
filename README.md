@@ -36,10 +36,12 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 
 ## Ponto, banco de horas e solicitações
 
-- **Ponto e jornada** e **Meu ponto** mostram como consultar o espelho de marcações, identificar registros incompletos e iniciar um pedido de ajuste com a data preenchida.
+- Em **Ponto e jornada**, o RH importa o arquivo Excel `.xlsx` original do aparelho. O navegador lê a aba **Registros** sem enviar o arquivo. Na conferência, o RH vincula os códigos da planilha às pessoas da unidade ou escolhe ignorá-los e vê quantas marcações serão inseridas antes de confirmar.
+- Após confirmar, o sistema registra apenas as marcações vinculadas aos colaboradores. Reimportar a mesma pessoa, data e horário não insere outra batida. O RH filtra a unidade por mês e pessoa, e em **Meu ponto** o colaborador vê as próprias batidas originais por dia. O sistema preserva os horários do aparelho sem classificar entrada, intervalo e saída automaticamente.
+- Na demo, **Ponto e jornada** e **Meu ponto** continuam mostrando marcações fictícias, situações e o caminho para solicitar um ajuste.
 - **Banco de horas** e **Meu banco de horas** mostram saldo anterior, créditos, débitos e extrato. O colaborador pode iniciar uma solicitação de compensação.
 - **Minhas solicitações** e **Aprovações** formam um fluxo de demonstração. Envie um pedido como colaborador, alterne para RH na mesma aba e registre uma decisão. O colaborador pode voltar para acompanhar o histórico.
-- Os exemplos e decisões são fictícios e ficam na sessão da aba. O painel autenticado informa o estado de preparação desses módulos. A integração de ponto, as regras do banco de horas e a gravação real das solicitações ainda precisam ser definidas e implementadas.
+- Os exemplos e decisões da demo são fictícios e ficam na sessão da aba. As regras do banco de horas e a gravação real das solicitações continuam em preparação.
 
 ## Identidade visual
 
