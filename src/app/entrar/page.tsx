@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandMark } from "@/features/brand/brand-mark";
+import {hubOrigin} from "@/lib/auth/hubServer";
 import { getSupabaseConfig } from "@/lib/auth/config";
 import { getProfile } from "@/lib/auth/profile";
 import { SignInForm } from "./sign-in-form";
@@ -18,6 +19,7 @@ export default async function SignInPage() {
     redirect("/painel");
   }
 
+  if (hubOrigin()) redirect("/api/hub/start");
   const signInAvailable = Boolean(getSupabaseConfig());
 
   return (

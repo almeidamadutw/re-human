@@ -1,5 +1,7 @@
 "use server";
 
+import {cookies} from "next/headers";
+import {cookieOptions, hubOrigin, sessionCookie} from "./hubServer";
 import { redirect } from "next/navigation";
 import { getLoginEmail } from "./login-identifier";
 import { getActiveProfile } from "./profile";
@@ -14,6 +16,7 @@ export async function signInAction(
   _previousState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
+  if (hubOrigin()) redirect("/api/hub/start");
   const email = getLoginEmail(formData.get("email"));
   const password = formData.get("password");
 
@@ -51,6 +54,12 @@ export async function signInAction(
 }
 
 export async function signOutAction() {
+  const origin = hubOrigin();
+  if (origin) {
+    (await cookies()).set(sessionCookie("re-human"), "", {...cookieOptions,maxAge:0});
+    await clearSelectedRhUnit();
+    redirect(origin + "/acesso/?sair=1");
+  }
   const client = await createAuthClient(true);
 
   if (client) {

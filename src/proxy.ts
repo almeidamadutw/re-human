@@ -7,7 +7,7 @@ export async function proxy(request: NextRequest) {
   const config = getSupabaseConfig();
   let response = NextResponse.next({ request });
 
-  if (config) {
+  if (config && !process.env.CEO_HUB_ORIGIN) {
     const client = createServerClient<Database>(config.url, config.key, {
       cookieOptions: authCookieOptions,
       cookies: {
