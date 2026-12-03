@@ -1,12 +1,23 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { activeSession, hubOrigin, sessionCookie, userClient } from "./hubServer";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { authCookieOptions, getSupabaseConfig } from "./config";
 import type { Database } from "./database";
 
+export const getHubSession = cache(async () => {
+  if (!hubOrigin()) return null;
+  const store = await cookies();
+  return activeSession("re-human",store.get(sessionCookie("re-human"))?.value);
+});
+
 export async function createAuthClient(writeCookies: boolean) {
+  if (hubOrigin()) {
+    const session = await getHubSession();
+    return session ? userClient(session.native) : null;
+  }
   const config = getSupabaseConfig();
 
   if (!config) {

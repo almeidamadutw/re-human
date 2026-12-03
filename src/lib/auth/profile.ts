@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Database, Role } from "./database";
-import { getAuthClient } from "./server";
+import { hubOrigin } from "./hubServer";
+import { getAuthClient, getHubSession } from "./server";
 import { getSelectedRhUnit } from "./unit-preference";
 
 export type UnitOption = { id: string; name: string };
@@ -53,28 +54,33 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     return null;
   }
 
-  const { data, error } = await client.auth.getClaims();
-  const id = data?.claims?.sub;
-
-  if (error || typeof id !== "string" || data?.claims?.is_anonymous === true) {
-    return null;
+  const hub = await getHubSession();
+  let id = hub?.grant.subject;
+  if (!hubOrigin()) {
+    const { data, error } = await client.auth.getClaims();
+    if (error || data?.claims?.is_anonymous === true) return null;
+    id = data?.claims?.sub;
   }
+  if (!id) return null;
 
   const profile = await getActiveProfile(client, id);
-  if (!profile || profile.role !== "rh") return profile;
+  if (!profile) return null;
+  if (profile.role !== "rh") return !hub || hub.grant.units.includes(profile.unitId) ? profile : null;
 
   const [{ data: units, error: unitError }, preferredUnit] = await Promise.all([
     client.from("units").select("id, name").order("name"),
     getSelectedRhUnit(),
   ]);
-  if (unitError || !units?.length) return profile;
+  if (unitError || !units?.length) return hub ? null : profile;
+  const allowed = hub ? units.filter(unit => hub.grant.units.includes(unit.id)) : units;
+  if (!allowed.length) return null;
 
-  const selectedUnit = units.find((unit) => unit.id === preferredUnit);
+  const selectedUnit = allowed.find((unit) => unit.id === preferredUnit) ?? allowed.find((unit) => unit.id === profile.unitId) ?? allowed[0];
   return {
     ...profile,
     unitId: selectedUnit?.id ?? profile.unitId,
     unitName: selectedUnit?.name ?? profile.unitName,
-    unitOptions: units,
+    unitOptions: allowed,
   };
 });
 
