@@ -65,3 +65,7 @@ No corte de produção, valide um colaborador, um RH com duas unidades, a revoga
 Verificação local com Hub e Supabase simulados: entrada autorizada no painel, recusa de callback sem prova ou com estado incorreto, negação de unidade não habilitada e bloqueio do painel após revogação.
 
 A migração `hub_native_session_gate` exige uma sessão registrada pelo servidor do Hub para chamadas autenticadas à API de dados, ao Storage e às tabelas existentes na publicação Realtime. Aplique-a somente durante a virada coordenada, com o novo adaptador e os vínculos prontos. Antes de ativá-la, confira os outros clientes desse projeto e qualquer hook PostgREST existente. As tarefas com service role preservam sua autorização própria.
+
+Para um colaborador novo, o suporte escolhe **Criar perfil** no Hub e autoriza as unidades. Aplique também a migração `provision_hub_profiles`. Na primeira entrada autorizada, o servidor cria o perfil com o UUID reservado pelo Hub. Um colaborador recebe uma unidade. RH pode receber Sorocaba e Salto. Novas tentativas retomam o mesmo cadastro. Contas existentes precisam de vínculo explícito para preservar o histórico. A colaboradora usa apenas a credencial do Hub.
+
+Para vincular um cadastro anterior, o suporte pode buscar o nome no Hub dentro de uma unidade. A consulta entre servidores retorna somente o nome, o UUID local, o perfil e as unidades válidas de até 35 cadastros ativos.
