@@ -11,13 +11,15 @@ export function SignInForm() {
   return (
     <form action={submit} className={styles.form} aria-busy={pending}>
       <div className={styles.field}>
-        <label htmlFor="email">E-mail</label>
+        <label htmlFor="email">Usuário ou e-mail</label>
         <input
           id="email"
           name="email"
-          type="email"
+          type="text"
           inputMode="email"
+          autoCapitalize="none"
           autoComplete="username"
+          spellCheck={false}
           maxLength={254}
           aria-describedby={state.error ? "sign-in-error" : undefined}
           required

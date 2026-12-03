@@ -1,8 +1,10 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
+import type { UnitOption } from "@/lib/auth/profile";
 import { DashboardHeader } from "./header";
 import { getModules, moduleHref } from "./modules";
 import type { DashboardModule, Role } from "./modules";
+import { UnitSelector } from "./unit-selector";
 import styles from "./dashboard.module.css";
 
 type DashboardProps = {
@@ -10,6 +12,8 @@ type DashboardProps = {
   name: string;
   preview?: boolean;
   unit?: string;
+  unitId?: string;
+  unitOptions?: UnitOption[];
   signOutAction?: () => Promise<void>;
 };
 
@@ -30,11 +34,14 @@ function ModuleCard({ module, role, preview }: { module: DashboardModule; role: 
   );
 }
 
-export function Dashboard({ role, name, preview = false, unit, signOutAction }: DashboardProps) {
+export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, signOutAction }: DashboardProps) {
   const modules = getModules(role);
   const homeHref = preview ? `/demo?perfil=${role}` : "/painel";
   const firstName = name.trim().split(/\s+/, 1)[0];
   const roleLabel = role === "rh" ? "Recursos Humanos" : "Portal do colaborador";
+  const unitSelector = !preview && role === "rh" && unitId && unitOptions && unitOptions.length > 1
+    ? <UnitSelector activeUnitId={unitId} units={unitOptions} />
+    : null;
 
   return (
     <div className={styles.dashboard}>
@@ -51,13 +58,13 @@ export function Dashboard({ role, name, preview = false, unit, signOutAction }: 
           </div>
         )}
 
-        <section className={styles.hero} aria-labelledby="dashboard-title">
+        <section className={styles.hero} data-unit-selector={Boolean(unitSelector)} aria-labelledby="dashboard-title">
           <div className={styles.heroCopy}>
             <span className={styles.roleLabel}>{roleLabel}</span>
             <h1 id="dashboard-title">{firstName ? `Olá, ${firstName}!` : "Olá!"}</h1>
             <p>{role === "rh" ? "Acompanhe a equipe e os processos de RH." : "Acesse seus horários, documentos e solicitações."}</p>
           </div>
-          {unit && <span className={styles.unit}><MapPin aria-hidden size={15} />{unit}</span>}
+          {unitSelector ?? (unit && <span className={styles.unit}><MapPin aria-hidden size={15} />{unit}</span>)}
         </section>
 
         <section aria-labelledby="atalhos-title" className={styles.section} id="areas">

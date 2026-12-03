@@ -7,6 +7,7 @@ import styles from "./attendance-screen.module.css";
 
 type Props = {
   month: string;
+  unitId: string;
   punches: ImportedPunch[];
   error?: string;
   staff?: StaffMember[];
@@ -35,13 +36,13 @@ function groupPunches(punches: ImportedPunch[]) {
   return Array.from(days.entries());
 }
 
-export function ImportedAttendanceScreen({ month, punches, error, staff, selectedEmployeeId }: Props) {
+export function ImportedAttendanceScreen({ month, unitId, punches, error, staff, selectedEmployeeId }: Props) {
   const people = new Map(staff?.map((person) => [person.id, person.fullName]));
   const days = groupPunches(punches);
 
   return (
     <div className={styles.screen}>
-      {staff && <AttendanceImportPanel staff={staff} />}
+      {staff && <AttendanceImportPanel staff={staff} unitId={unitId} />}
       <section className={styles.panel} aria-labelledby="attendance-filters-title">
         <header className={styles.panelHeading}>
           <h2 id="attendance-filters-title">Espelho de ponto</h2>

@@ -13,6 +13,8 @@ export default async function PanelPage() {
       role={profile.role}
       name={profile.fullName}
       unit={profile.unitName}
+      unitId={profile.unitId}
+      unitOptions={profile.unitOptions}
       signOutAction={signOutAction}
     />
   );

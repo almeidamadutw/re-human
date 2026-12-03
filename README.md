@@ -16,11 +16,13 @@ Abra [localhost:3000](http://localhost:3000). A [demonstração](http://localhos
 
 ## Acessos
 
-- **RH**: consulta perfis da sua unidade, incluindo inativos, pela área Colaboradores.
+- **RH**: consulta perfis, escalas e marcações da unidade selecionada. Quem tem acesso a mais de uma unidade pode alternar pelo seletor no painel e nos módulos.
 - **Colaborador**: acessa o próprio perfil ativo e a própria unidade.
 - **Perfil inativo ou ausente**: acesso ao painel bloqueado. A aplicação não cria privilégios a partir de metadados editáveis por usuários.
 
-No Supabase, a migração em `supabase/migrations` cria as unidades, os perfis e as políticas de leitura. Para habilitar um acesso, um administrador autorizado cria a conta em **Authentication → Users** e vincula o mesmo ID a um registro de `public.profiles` com nome, função (`rh` ou `colaborador`), unidade (`sorocaba` ou `salto`) e situação ativa. O provisionamento ainda é administrativo. Mantenha o cadastro público desabilitado para um ambiente de uso interno.
+- O login novo usa o primeiro nome sem acentos e em minúsculas, como `luiza@ceoclubhub`. Se já houver outra pessoa com o mesmo nome de usuário, use nome e sobrenome separados por ponto, como `luiza.silva@ceoclubhub`. Os logins anteriores por e-mail continuam aceitos.
+- O administrador cria a conta em **Authentication → Users** com o identificador interno correspondente, como `luiza@ceoclubhub.invalid`. Esse endereço é reservado para autenticação e não recebe e-mails. Vincule o ID do Auth a `public.profiles` com nome, função (`rh` ou `colaborador`), unidade principal (`sorocaba` ou `salto`) e situação ativa. Mantenha o cadastro público desabilitado.
+- Para autorizar unidades adicionais de RH, um administrador registra o ID do perfil e a unidade em `app_private.rh_unit_memberships`. A unidade principal do perfil já está liberada. O seletor mostra apenas as unidades que o banco autoriza, e ponto e escalas tratam cada unidade separadamente.
 
 ## Escopo da primeira versão
 

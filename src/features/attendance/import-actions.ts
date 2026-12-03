@@ -25,9 +25,12 @@ function isValidPunch(punch: ImportedPunch) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === punch.date;
 }
 
-async function processPunchImport(punches: ImportedPunch[], commit: boolean): Promise<PunchImportResult> {
+async function processPunchImport(unitId: string, punches: ImportedPunch[], commit: boolean): Promise<PunchImportResult> {
   const profile = await getProfile();
   if (profile?.role !== "rh") return { ok: false, error: denied };
+  if (profile.unitId !== unitId) {
+    return { ok: false, error: "A unidade ativa mudou. Abra Ponto e jornada novamente para importar a planilha." };
+  }
 
   if (!Array.isArray(punches) || punches.length === 0 || punches.length > maxPunches) {
     return { ok: false, error: "Envie entre 1 e 10.000 marcações por importação." };
@@ -71,10 +74,10 @@ async function processPunchImport(punches: ImportedPunch[], commit: boolean): Pr
   return { ok: true, duplicates: punches.length - data, newCount: data, ...(commit ? { inserted: data } : {}) };
 }
 
-export async function previewPunchImport(punches: ImportedPunch[]): Promise<PunchImportResult> {
-  return processPunchImport(punches, false);
+export async function previewPunchImport(unitId: string, punches: ImportedPunch[]): Promise<PunchImportResult> {
+  return processPunchImport(unitId, punches, false);
 }
 
-export async function confirmPunchImport(punches: ImportedPunch[]): Promise<PunchImportResult> {
-  return processPunchImport(punches, true);
+export async function confirmPunchImport(unitId: string, punches: ImportedPunch[]): Promise<PunchImportResult> {
+  return processPunchImport(unitId, punches, true);
 }

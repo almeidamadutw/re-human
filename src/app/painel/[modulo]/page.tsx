@@ -30,6 +30,7 @@ export default async function PanelModulePage({ params, searchParams }: {
       <ModulePage module={module} profile={profile} staff={staff ?? []}>
         <ImportedAttendanceScreen
           month={month}
+          unitId={profile.unitId}
           punches={punches}
           error={error}
           staff={staff}
@@ -63,8 +64,8 @@ export default async function PanelModulePage({ params, searchParams }: {
         loadError={loadError}
         members={managesShifts ? members : undefined}
         selectedEmployeeId={selectedEmployeeId}
-        saveAction={managesShifts ? saveShift : undefined}
-        cancelAction={managesShifts ? cancelShift : undefined}
+        saveAction={managesShifts ? saveShift.bind(null, profile.unitId) : undefined}
+        cancelAction={managesShifts ? cancelShift.bind(null, profile.unitId) : undefined}
       />
     </ModulePage>
   );

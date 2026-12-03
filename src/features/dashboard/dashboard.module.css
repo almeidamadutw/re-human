@@ -456,6 +456,16 @@
   }
 }
 
+@media (max-width: 36rem) {
+  .hero[data-unit-selector="true"] {
+    flex-direction: column;
+  }
+
+  .hero[data-unit-selector="true"] .heroCopy {
+    align-self: flex-start;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;

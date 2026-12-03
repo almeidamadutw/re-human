@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft, Layers3 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { AttendanceScreen } from "@/features/attendance/attendance-screen";
 import type { DashboardModule } from "@/features/dashboard/modules";
+import { UnitSelector } from "@/features/dashboard/unit-selector";
 import { HourBankScreen } from "@/features/hour-bank/hour-bank-screen";
 import { RequestScreen } from "@/features/requests/request-screen";
 import { getShiftPeriod } from "@/features/shifts/validation";
@@ -54,19 +55,23 @@ function ModuleContent({ module, profile, staff, preview = false, query }: Omit<
 export function ModulePage({ children, ...props }: Props) {
   const { module, profile, preview } = props;
   const home = preview ? `/demo?perfil=${profile.role}` : "/painel";
+  const units = !preview && profile.role === "rh" ? profile.unitOptions : undefined;
 
   return (
     <main className={styles.shell}>
       <div className={styles.top}>
         <Link href={home} className={styles.back}><ArrowLeft size={18} /> Início</Link>
         {preview && <span className={styles.tag}>Demonstração · dados fictícios</span>}
+        {units && units.length > 1 && <UnitSelector activeUnitId={profile.unitId} units={units} module={module.slug} />}
       </div>
       <header className={styles.heading}>
         <p>{profile.unitName} <span aria-hidden="true">/</span> {profile.role === "rh" ? "Gestão de RH" : "Meu RH"}</p>
         <h1>{module.title}</h1>
         <p>{module.description}</p>
       </header>
-      {children ?? <ModuleContent {...props} />}
+      <Fragment key={profile.unitId}>
+        {children ?? <ModuleContent {...props} />}
+      </Fragment>
     </main>
   );
 }

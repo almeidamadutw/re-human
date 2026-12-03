@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getLoginEmail } from "./login-identifier";
 import { getActiveProfile } from "./profile";
 import { createAuthClient } from "./server";
+import { clearSelectedRhUnit } from "./unit-preference";
 
 export type SignInState = {
   error: string;
@@ -12,18 +14,16 @@ export async function signInAction(
   _previousState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
-  const rawEmail = formData.get("email");
+  const email = getLoginEmail(formData.get("email"));
   const password = formData.get("password");
-  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
 
   if (
-    email.length > 254 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    !email ||
     typeof password !== "string" ||
     password.length === 0 ||
     password.length > 1024
   ) {
-    return { error: "Preencha seu e-mail e sua senha para continuar." };
+    return { error: "Preencha seu usuário ou e-mail e sua senha para continuar." };
   }
 
   const client = await createAuthClient(true);
@@ -46,6 +46,7 @@ export async function signInAction(
     return invalidSignIn;
   }
 
+  await clearSelectedRhUnit();
   redirect("/painel");
 }
 
@@ -60,5 +61,6 @@ export async function signOutAction() {
     }
   }
 
+  await clearSelectedRhUnit();
   redirect("/entrar");
 }

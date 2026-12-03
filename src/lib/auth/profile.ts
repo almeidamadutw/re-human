@@ -5,6 +5,9 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Database, Role } from "./database";
 import { getAuthClient } from "./server";
+import { getSelectedRhUnit } from "./unit-preference";
+
+export type UnitOption = { id: string; name: string };
 
 export type Profile = {
   id: string;
@@ -12,6 +15,7 @@ export type Profile = {
   role: Role;
   unitId: string;
   unitName: string;
+  unitOptions?: UnitOption[];
 };
 
 export type StaffMember = {
@@ -56,7 +60,22 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     return null;
   }
 
-  return getActiveProfile(client, id);
+  const profile = await getActiveProfile(client, id);
+  if (!profile || profile.role !== "rh") return profile;
+
+  const [{ data: units, error: unitError }, preferredUnit] = await Promise.all([
+    client.from("units").select("id, name").order("name"),
+    getSelectedRhUnit(),
+  ]);
+  if (unitError || !units?.length) return profile;
+
+  const selectedUnit = units.find((unit) => unit.id === preferredUnit);
+  return {
+    ...profile,
+    unitId: selectedUnit?.id ?? profile.unitId,
+    unitName: selectedUnit?.name ?? profile.unitName,
+    unitOptions: units,
+  };
 });
 
 export async function requireProfile(): Promise<Profile> {

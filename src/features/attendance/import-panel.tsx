@@ -109,7 +109,7 @@ function SourceAssignment({ person, staff, value, used, disabled, onChange }: {
   );
 }
 
-export function AttendanceImportPanel({ staff }: { staff: StaffMember[] }) {
+export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[]; unitId: string }) {
   const router = useRouter();
   const titleId = useId();
   const reviewId = useId();
@@ -175,7 +175,7 @@ export function AttendanceImportPanel({ staff }: { staff: StaffMember[] }) {
     setError("");
     setPending("reviewing");
     try {
-      const response = await previewPunchImport(selection.punches);
+      const response = await previewPunchImport(unitId, selection.punches);
       if (response.ok) setReview({ ...selection, newCount: response.newCount, duplicates: response.duplicates });
       else setError(response.error);
     } catch {
@@ -191,7 +191,7 @@ export function AttendanceImportPanel({ staff }: { staff: StaffMember[] }) {
     setError("");
     setPending("confirming");
     try {
-      const response = await confirmPunchImport(review.punches);
+      const response = await confirmPunchImport(unitId, review.punches);
       if (!response.ok) {
         setError(response.error);
         return;

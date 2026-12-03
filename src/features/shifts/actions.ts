@@ -9,6 +9,7 @@ import { readShiftValues } from "./validation";
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const concurrentChange = "O turno mudou desde que você abriu a tela. Atualize a página e confira a escala.";
 const denied = "Somente um perfil de RH ativo pode alterar a escala.";
+const unitChanged = "A unidade ativa mudou. Abra a escala novamente antes de alterar o turno.";
 
 function failure(message: string): ShiftActionState {
   return { status: "error", message };
@@ -25,9 +26,10 @@ function getVersion(input: FormDataEntryValue | null) {
   return typeof input === "string" && input.length < 64 && Number.isFinite(Date.parse(input)) ? input : null;
 }
 
-export async function saveShift(_: ShiftActionState, formData: FormData): Promise<ShiftActionState> {
+export async function saveShift(unitId: string, _: ShiftActionState, formData: FormData): Promise<ShiftActionState> {
   const profile = await getProfile();
   if (profile?.role !== "rh") return failure(denied);
+  if (profile.unitId !== unitId) return failure(unitChanged);
 
   const submitted = readShiftValues(formData);
   if ("error" in submitted) return failure(submitted.error);
@@ -78,9 +80,10 @@ export async function saveShift(_: ShiftActionState, formData: FormData): Promis
   return complete("Turno atualizado.");
 }
 
-export async function cancelShift(_: ShiftActionState, formData: FormData): Promise<ShiftActionState> {
+export async function cancelShift(unitId: string, _: ShiftActionState, formData: FormData): Promise<ShiftActionState> {
   const profile = await getProfile();
   if (profile?.role !== "rh") return failure(denied);
+  if (profile.unitId !== unitId) return failure(unitChanged);
 
   const id = formData.get("id");
   const version = getVersion(formData.get("updatedAt"));
