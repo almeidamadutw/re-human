@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { BrandMark } from "@/features/brand/brand-mark";
 import { getSupabaseConfig } from "@/lib/auth/config";
 import { getProfile } from "@/lib/auth/profile";
+import { supportHref } from "@/lib/support";
 import { SignInForm } from "./sign-in-form";
 import styles from "./sign-in.module.css";
 
@@ -44,6 +45,7 @@ export default async function SignInPage() {
           )}
 
           <div className={styles.preview}>
+            <a href={supportHref}>Abrir chamado no Hub <ArrowUpRight size={17} aria-hidden="true" /></a>
             <Link href="/demo">
               Ver demonstração <ArrowUpRight size={17} aria-hidden="true" />
             </Link>

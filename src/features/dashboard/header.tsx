@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, Home, LayoutGrid, LogIn, LogOut, Menu, X } from "lucide-react";
+import { Bell, Headphones, Home, LayoutGrid, LogIn, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/features/brand/brand-mark";
+import { supportHref } from "@/lib/support";
 import styles from "./dashboard.module.css";
 
 type Panel = "menu" | "notificacoes";
@@ -65,6 +66,9 @@ export function DashboardHeader({ homeHref, preview, signOutAction }: HeaderProp
             <Link href={`${homeHref}#areas`} onClick={() => setPanel(null)}>
               <LayoutGrid aria-hidden size={17} /> Áreas do painel
             </Link>
+            {!preview && <a href={supportHref} onClick={() => setPanel(null)}>
+              <Headphones aria-hidden size={17} /> Abrir chamado no Hub
+            </a>}
             {signOutAction && (
               <form action={signOutAction}>
                 <button type="submit"><LogOut aria-hidden size={17} /> Sair</button>
