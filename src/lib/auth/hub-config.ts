@@ -1,4 +1,5 @@
 const defaultHub = "https://cc-one-hub.vercel.app";
+const defaultReHuman = "https://re-human-liard.vercel.app";
 
 export function hubUrl(path: string) {
   const origin = new URL(process.env.CEO_CLUB_HUB_URL || defaultHub);
@@ -10,10 +11,7 @@ export function hubUrl(path: string) {
 }
 
 export function reHumanUrl(path: string) {
-  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const value = process.env.CEO_CLUB_RE_HUMAN_ORIGIN || (productionHost && `https://${productionHost}`);
-  if (!value) throw new Error("Origem do RE-HUMAN indisponível.");
-  const origin = new URL(value);
+  const origin = new URL(process.env.CEO_CLUB_RE_HUMAN_ORIGIN || defaultReHuman);
   if (origin.protocol !== "https:" || origin.username || origin.password) throw new Error("Origem do RE-HUMAN inválida.");
   return new URL(path, origin.origin);
 }
