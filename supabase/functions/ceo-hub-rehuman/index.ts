@@ -103,9 +103,11 @@ async function prepareSession(identity: Identity, token: string) {
   }
   if (authUser?.id !== grant.subject || authUser.is_anonymous || !authUser.email) return null;
 
-  const { data: profile, error: profileError } = await admin.from("profiles").select("role").eq("id", grant.subject).eq("active", true).maybeSingle();
+  const { data: canStart, error: profileError } = await admin.rpc("hub_rehuman_can_start", {
+    subject: grant.subject, granted_role: grant.role, granted_units: grant.units,
+  });
   if (profileError) throw profileError;
-  if (profile?.role !== grant.role) return null;
+  if (canStart !== true) return null;
 
   // The admin link is consumed here without sending email or asking for an app password.
   const { data: link, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email: authUser.email });
