@@ -14,6 +14,7 @@ type DashboardProps = {
   unit?: string;
   unitId?: string;
   unitOptions?: UnitOption[];
+  hubHref?: string;
   signOutAction?: () => Promise<void>;
 };
 
@@ -34,7 +35,7 @@ function ModuleCard({ module, role, preview }: { module: DashboardModule; role: 
   );
 }
 
-export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, signOutAction }: DashboardProps) {
+export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, hubHref, signOutAction }: DashboardProps) {
   const modules = getModules(role);
   const homeHref = preview ? `/demo?perfil=${role}` : "/painel";
   const firstName = name.trim().split(/\s+/, 1)[0];
@@ -46,7 +47,7 @@ export function Dashboard({ role, name, preview = false, unit, unitId, unitOptio
   return (
     <div className={styles.dashboard}>
       <a className={styles.skipLink} href="#conteudo">Ir para o conteúdo</a>
-      <DashboardHeader homeHref={homeHref} preview={preview} signOutAction={signOutAction} />
+      <DashboardHeader homeHref={homeHref} preview={preview} hubHref={hubHref} signOutAction={signOutAction} />
       <main className={styles.main} id="conteudo" tabIndex={-1}>
         {preview && (
           <div className={styles.previewBar}>

@@ -4,7 +4,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandMark } from "@/features/brand/brand-mark";
 import { getSupabaseConfig } from "@/lib/auth/config";
+import { hubUrl } from "@/lib/auth/hub-config";
 import { getProfile } from "@/lib/auth/profile";
+import { isHubExclusive } from "@/lib/auth/server";
 import { supportHref } from "@/lib/support";
 import { SignInForm } from "./sign-in-form";
 import styles from "./sign-in.module.css";
@@ -18,6 +20,8 @@ export default async function SignInPage() {
   if (await getProfile()) {
     redirect("/painel");
   }
+
+  if (await isHubExclusive()) redirect(hubUrl("/espaco/").href);
 
   const signInAvailable = Boolean(getSupabaseConfig());
 

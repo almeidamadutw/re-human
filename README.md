@@ -24,6 +24,15 @@ Abra [localhost:3000](http://localhost:3000). A [demonstração](http://localhos
 - O administrador cria a conta em **Authentication → Users** com o identificador interno correspondente, como `luiza@ceoclubhub.invalid`. Esse endereço é reservado para autenticação e não recebe e-mails. Vincule o ID do Auth a `public.profiles` com nome, função (`rh` ou `colaborador`), unidade principal (`sorocaba` ou `salto`) e situação ativa. Mantenha o cadastro público desabilitado.
 - Para autorizar unidades adicionais de RH, um administrador registra o ID do perfil e a unidade em `app_private.rh_unit_memberships`. A unidade principal do perfil já está liberada. O seletor mostra apenas as unidades que o banco autoriza, e ponto e escalas tratam cada unidade separadamente.
 
+### Entrada pelo CEO Club Hub
+
+O Hub encaminha o vínculo autorizado para `/api/hub/start` e retorna a `/api/hub/callback`. Em produção, as duas rotas usam a mesma origem HTTPS do RE-HUMAN. A entrada vai direto para `/painel` e mantém o menu, as cores e os módulos do RE-HUMAN. Os módulos têm um atalho para voltar ao Hub. O usuário usa as unidades comuns à permissão concedida no Hub e ao seu perfil local. É possível escolher Sorocaba no RE-HUMAN com lotação em Salto quando a permissão local e a do Hub incluem Sorocaba.
+
+1. Aplique `20261207183000_hub_rehuman_sessions.sql` ao projeto Supabase do RE-HUMAN. Publique `ceo-hub-rehuman` com `--no-verify-jwt`. A função valida o token OIDC do projeto Vercel `cczone/re-human`, ambiente `production`, e exige uma sessão ativa no Hub antes de criar ou renovar a sessão local. Ela usa a chave interna do Supabase apenas no servidor.
+2. Registre no Hub as duas URLs da origem pública verificada do RE-HUMAN. Se essa origem for diferente do domínio de produção retornado pela Vercel, ajuste `CEO_CLUB_RE_HUMAN_ORIGIN`. O padrão do Hub é `https://cc-one-hub.vercel.app`.
+3. Valide a chegada ao painel com uma conta do Hub vinculada ao RE-HUMAN e confira as unidades disponíveis. Valide também a recusa para uma conta sem vínculo e para um acesso revogado. Durante a validação, a entrada anterior continua disponível.
+4. Depois da validação, habilite a entrada exclusiva com `update app_private.hub_login_settings set exclusive = true where singleton;`. A rota `/entrar` encaminha para o Hub e o banco recusa sessões nativas que não vieram do Hub. O mesmo campo com valor `false` restaura a entrada anterior enquanto `CEO_CLUB_HUB_SSO_ONLY` estiver desabilitada.
+
 ## Escopo da primeira versão
 
 A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e documentos continuam como etapas futuras.

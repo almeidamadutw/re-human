@@ -46,7 +46,16 @@
 }
 
 .menuGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   justify-self: start;
+}
+
+.hubLink {
+  color: var(--brand-lime);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .notificationGroup {
@@ -78,6 +87,7 @@
 }
 
 .headerButton:focus-visible,
+.hubLink:focus-visible,
 .brand:focus-visible {
   outline: 2px solid var(--brand-lime);
   outline-offset: 3px;

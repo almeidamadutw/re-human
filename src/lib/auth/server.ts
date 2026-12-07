@@ -34,3 +34,15 @@ export async function createAuthClient(writeCookies: boolean) {
 }
 
 export const getAuthClient = cache(() => createAuthClient(false));
+
+export const isHubExclusive = cache(async () => {
+  if (process.env.CEO_CLUB_HUB_SSO_ONLY === "1") return true;
+  const config = getSupabaseConfig();
+  if (!config) return false;
+  // Read the rollout switch independently of any native authentication cookie.
+  const response = await fetch(new URL("/rest/v1/rpc/hub_rehuman_requires_sso", config.url), {
+    method: "POST", cache: "no-store", redirect: "error", signal: AbortSignal.timeout(4000),
+    headers: { apikey: config.key, "Content-Type": "application/json" }, body: "{}",
+  }).catch(() => null);
+  return response?.ok === true && (await response.json().catch(() => false)) === true;
+});

@@ -1,9 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { clearHubSession, getHubToken } from "./hub";
+import { hubUrl } from "./hub-config";
+import { revokeNativeHubSession } from "./hub-native";
 import { getLoginEmail } from "./login-identifier";
 import { getActiveProfile } from "./profile";
-import { createAuthClient } from "./server";
+import { createAuthClient, isHubExclusive } from "./server";
 import { clearSelectedRhUnit } from "./unit-preference";
 
 export type SignInState = {
@@ -14,6 +17,8 @@ export async function signInAction(
   _previousState: SignInState,
   formData: FormData,
 ): Promise<SignInState> {
+  if (await isHubExclusive()) redirect(hubUrl("/espaco/").href);
+
   const email = getLoginEmail(formData.get("email"));
   const password = formData.get("password");
 
@@ -47,13 +52,19 @@ export async function signInAction(
   }
 
   await clearSelectedRhUnit();
+  await clearHubSession();
   redirect("/painel");
 }
 
 export async function signOutAction() {
+  const hubToken = await getHubToken();
   const client = await createAuthClient(true);
 
   if (client) {
+    if (hubToken) {
+      const { data } = await client.auth.getClaims();
+      if (data?.claims?.session_id) await revokeNativeHubSession(data.claims.session_id);
+    }
     const { error } = await client.auth.signOut({ scope: "local" });
 
     if (error) {
@@ -62,5 +73,6 @@ export async function signOutAction() {
   }
 
   await clearSelectedRhUnit();
-  redirect("/entrar");
+  await clearHubSession();
+  redirect(hubToken || await isHubExclusive() ? hubUrl("/espaco/").href : "/entrar");
 }

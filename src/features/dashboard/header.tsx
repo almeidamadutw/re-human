@@ -12,10 +12,11 @@ type Panel = "menu" | "notificacoes";
 type HeaderProps = {
   homeHref: string;
   preview: boolean;
+  hubHref?: string;
   signOutAction?: () => Promise<void>;
 };
 
-export function DashboardHeader({ homeHref, preview, signOutAction }: HeaderProps) {
+export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: HeaderProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -59,6 +60,7 @@ export function DashboardHeader({ homeHref, preview, signOutAction }: HeaderProp
           >
             {panel === "menu" ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
+          {hubHref && <a className={styles.hubLink} href={hubHref}>Voltar ao Hub</a>}
           <nav aria-label="Menu principal" className={styles.menuPanel} hidden={panel !== "menu"} id="dashboard-menu">
             <Link href={homeHref} onClick={() => setPanel(null)}>
               <Home aria-hidden size={17} /> Início

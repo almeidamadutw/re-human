@@ -7,6 +7,7 @@ import { UnitSelector } from "@/features/dashboard/unit-selector";
 import { HourBankScreen } from "@/features/hour-bank/hour-bank-screen";
 import { RequestScreen } from "@/features/requests/request-screen";
 import { getShiftPeriod } from "@/features/shifts/validation";
+import { hubUrl } from "@/lib/auth/hub-config";
 import type { Profile, StaffMember } from "@/lib/auth/profile";
 import { StaffDirectory } from "./staff-directory";
 import { SelfProfile } from "./self-profile";
@@ -63,6 +64,7 @@ export function ModulePage({ children, ...props }: Props) {
         <Link href={home} className={styles.back}><ArrowLeft size={18} /> Início</Link>
         {preview && <span className={styles.tag}>Demonstração · dados fictícios</span>}
         {units && units.length > 1 && <UnitSelector activeUnitId={profile.unitId} units={units} module={module.slug} />}
+        {!preview && <a href={hubUrl("/espaco/").href} className={styles.back}>Voltar ao Hub</a>}
       </div>
       <header className={styles.heading}>
         <p>{profile.unitName} <span aria-hidden="true">/</span> {profile.role === "rh" ? "Gestão de RH" : "Meu RH"}</p>

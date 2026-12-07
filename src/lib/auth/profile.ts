@@ -4,7 +4,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import type { Database, Role } from "./database";
-import { getAuthClient } from "./server";
+import { getHubToken } from "./hub";
+import { hubUrl } from "./hub-config";
+import { renewNativeHubSession } from "./hub-native";
+import { getAuthClient, isHubExclusive } from "./server";
 import { getSelectedRhUnit } from "./unit-preference";
 
 export type UnitOption = { id: string; name: string };
@@ -28,12 +31,12 @@ export type StaffMember = {
 export async function getActiveProfile(client: SupabaseClient<Database>, id: string) {
   const { data, error } = await client
     .from("profiles")
-    .select("id, full_name, role, unit_id, units!inner(name)")
+    .select("id, full_name, role, unit_id")
     .eq("id", id)
     .eq("active", true)
     .maybeSingle();
 
-  if (error || !data || !data.units || (data.role !== "rh" && data.role !== "colaborador")) {
+  if (error || !data || (data.role !== "rh" && data.role !== "colaborador")) {
     return null;
   }
 
@@ -42,8 +45,7 @@ export async function getActiveProfile(client: SupabaseClient<Database>, id: str
     fullName: data.full_name,
     role: data.role,
     unitId: data.unit_id,
-    unitName: data.units.name,
-  } satisfies Profile;
+  } satisfies Omit<Profile, "unitName">;
 }
 
 export const getProfile = cache(async (): Promise<Profile | null> => {
@@ -54,26 +56,36 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   }
 
   const { data, error } = await client.auth.getClaims();
-  const id = data?.claims?.sub;
+  const claims = data?.claims;
 
-  if (error || typeof id !== "string" || data?.claims?.is_anonymous === true) {
+  if (error || !claims || typeof claims.sub !== "string" || claims.is_anonymous === true) {
     return null;
   }
 
-  const profile = await getActiveProfile(client, id);
-  if (!profile || profile.role !== "rh") return profile;
+  const hubToken = await getHubToken();
+  if (hubToken) {
+    if (!claims.session_id || !await renewNativeHubSession(claims.session_id, hubToken)) return null;
+  } else if (await isHubExclusive()) {
+    return null;
+  }
+
+  const profile = await getActiveProfile(client, claims.sub);
+  if (!profile) return null;
 
   const [{ data: units, error: unitError }, preferredUnit] = await Promise.all([
     client.from("units").select("id, name").order("name"),
     getSelectedRhUnit(),
   ]);
-  if (unitError || !units?.length) return profile;
+  if (unitError || !units?.length) return null;
 
-  const selectedUnit = units.find((unit) => unit.id === preferredUnit);
+  const homeUnit = units.find((unit) => unit.id === profile.unitId);
+  if (profile.role === "colaborador") return homeUnit ? { ...profile, unitName: homeUnit.name } : null;
+
+  const selectedUnit = units.find((unit) => unit.id === preferredUnit) ?? homeUnit ?? units[0];
   return {
     ...profile,
-    unitId: selectedUnit?.id ?? profile.unitId,
-    unitName: selectedUnit?.name ?? profile.unitName,
+    unitId: selectedUnit.id,
+    unitName: selectedUnit.name,
     unitOptions: units,
   };
 });
@@ -82,7 +94,7 @@ export async function requireProfile(): Promise<Profile> {
   const profile = await getProfile();
 
   if (!profile) {
-    redirect("/entrar");
+    redirect(await isHubExclusive() ? hubUrl("/espaco/").href : "/entrar");
   }
 
   return profile;
