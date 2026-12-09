@@ -70,14 +70,12 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
     return null;
   }
 
-  const profile = await getActiveProfile(client, claims.sub);
-  if (!profile) return null;
-
-  const [{ data: units, error: unitError }, preferredUnit] = await Promise.all([
+  const [profile, { data: units, error: unitError }, preferredUnit] = await Promise.all([
+    getActiveProfile(client, claims.sub),
     client.from("units").select("id, name").order("name"),
     getSelectedRhUnit(),
   ]);
-  if (unitError || !units?.length) return null;
+  if (!profile || unitError || !units?.length) return null;
 
   const homeUnit = units.find((unit) => unit.id === profile.unitId);
   if (profile.role === "colaborador") return homeUnit ? { ...profile, unitName: homeUnit.name } : null;
