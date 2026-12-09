@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Dashboard } from "@/features/dashboard/dashboard";
+import { HubFrameStatus } from "@/features/dashboard/hub-links";
 import { requireProfile } from "@/lib/auth/profile";
 import { signOutAction } from "@/lib/auth/actions";
+import { isEmbeddedHubSession } from "@/lib/auth/hub";
 import { hubUrl } from "@/lib/auth/hub-config";
 
 export const metadata: Metadata = { title: "Início" };
@@ -9,15 +11,20 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelPage() {
   const profile = await requireProfile();
+  const embedded = await isEmbeddedHubSession();
+  const hub = hubUrl("/espaco/");
   return (
-    <Dashboard
-      role={profile.role}
-      name={profile.fullName}
-      unit={profile.unitName}
-      unitId={profile.unitId}
-      unitOptions={profile.unitOptions}
-      hubHref={hubUrl("/espaco/").href}
-      signOutAction={signOutAction}
-    />
+    <>
+      {embedded && <HubFrameStatus origin={hub.origin} action="ready" />}
+      <Dashboard
+        role={profile.role}
+        name={profile.fullName}
+        unit={profile.unitName}
+        unitId={profile.unitId}
+        unitOptions={profile.unitOptions}
+        hubHref={hub.href}
+        signOutAction={signOutAction}
+      />
+    </>
   );
 }

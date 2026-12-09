@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clearHubSession, getHubToken } from "./hub";
+import { clearHubSession, getHubToken, isEmbeddedHubSession } from "./hub";
 import { hubUrl } from "./hub-config";
 import { revokeNativeHubSession } from "./hub-native";
 import { getLoginEmail } from "./login-identifier";
@@ -58,6 +58,7 @@ export async function signInAction(
 
 export async function signOutAction() {
   const hubToken = await getHubToken();
+  const embedded = await isEmbeddedHubSession();
   const client = await createAuthClient(true);
 
   if (client) {
@@ -72,7 +73,8 @@ export async function signOutAction() {
     }
   }
 
-  await clearSelectedRhUnit();
-  await clearHubSession();
+  await clearSelectedRhUnit(embedded);
+  await clearHubSession(embedded);
+  if (embedded) redirect("/acesso-hub/?voltar=1");
   redirect(hubToken || await isHubExclusive() ? hubUrl("/espaco/").href : "/entrar");
 }

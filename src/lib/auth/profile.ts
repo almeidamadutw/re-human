@@ -2,9 +2,10 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { cache } from "react";
 import type { Database, Role } from "./database";
-import { getHubToken } from "./hub";
+import { getHubToken, isEmbeddedHubSession } from "./hub";
 import { hubUrl } from "./hub-config";
 import { renewNativeHubSession } from "./hub-native";
 import { getAuthClient, isHubExclusive } from "./server";
@@ -94,6 +95,9 @@ export async function requireProfile(): Promise<Profile> {
   const profile = await getProfile();
 
   if (!profile) {
+    if (await isEmbeddedHubSession() || (await headers()).get("sec-fetch-dest") === "iframe") {
+      redirect("/acesso-hub/?embed=1");
+    }
     redirect(await isHubExclusive() ? hubUrl("/espaco/").href : "/entrar");
   }
 

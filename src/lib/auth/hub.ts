@@ -3,16 +3,19 @@ import "server-only";
 import { getVercelOidcTokenSync } from "@vercel/oidc";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { authCookieOptions } from "./config";
+import { authCookieOptions, embeddedAuthCookieOptions, embeddedHubSessionCookie, hasEmbeddedHubSession, opaquePattern } from "./config";
 import type { Role } from "./database";
 import { hubUrl } from "./hub-config";
 
 const app = "re-human";
-export const flowCookie = "re-human-hub-flow";
-export const sessionCookie = "re-human-hub-session";
-export const hubCookies = { ...authCookieOptions, path: "/" } as const;
-export const opaquePattern = /^[\w-]{43}$/;
+const hubCookies = { ...authCookieOptions, path: "/" } as const;
+const topLevelCookies = { flow: "re-human-hub-flow", session: "re-human-hub-session", options: hubCookies };
+const embeddedCookies = { flow: "__Host-re-human-hub-embed-flow", session: embeddedHubSessionCookie, options: embeddedAuthCookieOptions };
 export const uuidPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+
+export function hubAuthCookies(embedded: boolean) {
+  return embedded ? embeddedCookies : topLevelCookies;
+}
 
 export type HubIdentity = {
   expiresAt: string;
@@ -26,7 +29,7 @@ export function hubStart() {
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const url = hubUrl("/api/hub");
   url.search = new URLSearchParams({ action: "authorize", app, state, challenge }).toString();
-  return { url, flow: `${state}.${verifier}` };
+  return { url, flow: `${state}.${verifier}`, state, challenge };
 }
 
 export function readHubFlow(value: string | undefined, state: string | null, code: string | null) {
@@ -70,10 +73,18 @@ export async function exchangeHubCode(code: string, verifier: string) {
 }
 
 export async function getHubToken() {
-  const token = (await cookies()).get(sessionCookie)?.value;
+  const cookieStore = await cookies();
+  const embeddedToken = cookieStore.get(embeddedHubSessionCookie)?.value;
+  if (hasEmbeddedHubSession(embeddedToken)) return embeddedToken;
+  const token = cookieStore.get(topLevelCookies.session)?.value;
   return token && opaquePattern.test(token) ? token : null;
 }
 
-export async function clearHubSession() {
-  (await cookies()).delete(sessionCookie);
+export async function isEmbeddedHubSession() {
+  return hasEmbeddedHubSession((await cookies()).get(embeddedHubSessionCookie)?.value);
+}
+
+export async function clearHubSession(embedded = false) {
+  const { session, options } = hubAuthCookies(embedded);
+  (await cookies()).set(session, "", { ...options, maxAge: 0 });
 }

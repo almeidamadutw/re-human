@@ -3,10 +3,10 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { cache } from "react";
-import { authCookieOptions, getSupabaseConfig } from "./config";
+import { embeddedHubSessionCookie, getSupabaseConfig, hasEmbeddedHubSession, nativeAuthCookieOptions } from "./config";
 import type { Database } from "./database";
 
-export async function createAuthClient(writeCookies: boolean) {
+export async function createAuthClient(writeCookies: boolean, embedded?: boolean) {
   const config = getSupabaseConfig();
 
   if (!config) {
@@ -16,7 +16,9 @@ export async function createAuthClient(writeCookies: boolean) {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(config.url, config.key, {
-    cookieOptions: authCookieOptions,
+    cookieOptions: nativeAuthCookieOptions(
+      embedded ?? hasEmbeddedHubSession(cookieStore.get(embeddedHubSessionCookie)?.value),
+    ),
     cookies: {
       getAll() {
         return cookieStore.getAll();

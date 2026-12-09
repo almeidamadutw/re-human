@@ -29,8 +29,8 @@ export async function revokeNativeHubSession(nativeSessionId: string) {
   if (uuidPattern.test(nativeSessionId)) await gateway("revoke", { sessionKey: nativeSessionId });
 }
 
-export async function createNativeHubSession(identity: HubIdentity, token: string) {
-  const client = await createAuthClient(true);
+export async function createNativeHubSession(identity: HubIdentity, token: string, embedded: boolean) {
+  const client = await createAuthClient(true, embedded);
   if (!client) return false;
 
   const result = await gateway("prepare", { token });

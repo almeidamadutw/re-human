@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { authCookieOptions, getSupabaseConfig } from "@/lib/auth/config";
+import { embeddedHubSessionCookie, getSupabaseConfig, hasEmbeddedHubSession, nativeAuthCookieOptions } from "@/lib/auth/config";
 import type { Database } from "@/lib/auth/database";
 
 export async function proxy(request: NextRequest) {
@@ -9,7 +9,7 @@ export async function proxy(request: NextRequest) {
 
   if (config) {
     const client = createServerClient<Database>(config.url, config.key, {
-      cookieOptions: authCookieOptions,
+      cookieOptions: nativeAuthCookieOptions(hasEmbeddedHubSession(request.cookies.get(embeddedHubSessionCookie)?.value)),
       cookies: {
         getAll() {
           return request.cookies.getAll();

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, Headphones, Home, LayoutGrid, LogIn, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/features/brand/brand-mark";
+import { HubLink } from "./hub-links";
 import { supportHref } from "@/lib/support";
 import styles from "./dashboard.module.css";
 
@@ -21,6 +22,8 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: H
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
   const notificationRef = useRef<HTMLButtonElement>(null);
+  const support = new URL(supportHref);
+  const hubSupportHref = hubHref ? new URL(support.pathname + support.search, hubHref).href : support.href;
 
   useEffect(() => {
     if (!panel) return;
@@ -60,7 +63,7 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: H
           >
             {panel === "menu" ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
           </button>
-          {hubHref && <a className={styles.hubLink} href={hubHref}>Voltar ao Hub</a>}
+          {hubHref && <HubLink className={styles.hubLink} href={hubHref}>Voltar ao Hub</HubLink>}
           <nav aria-label="Menu principal" className={styles.menuPanel} hidden={panel !== "menu"} id="dashboard-menu">
             <Link href={homeHref} onClick={() => setPanel(null)}>
               <Home aria-hidden size={17} /> Início
@@ -68,9 +71,9 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: H
             <Link href={`${homeHref}#areas`} onClick={() => setPanel(null)}>
               <LayoutGrid aria-hidden size={17} /> Áreas do painel
             </Link>
-            {!preview && <a href={supportHref} onClick={() => setPanel(null)}>
+            {!preview && <HubLink href={hubSupportHref} hubAction="support" onClick={() => setPanel(null)}>
               <Headphones aria-hidden size={17} /> Abrir chamado no Hub
-            </a>}
+            </HubLink>}
             {signOutAction && (
               <form action={signOutAction}>
                 <button type="submit"><LogOut aria-hidden size={17} /> Sair</button>
