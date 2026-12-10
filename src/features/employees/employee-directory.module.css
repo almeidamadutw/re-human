@@ -1,0 +1,147 @@
+.heading,
+.editorActions,
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.heading {
+  justify-content: space-between;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brand-deep);
+}
+
+.secondary {
+  border-color: var(--line);
+  background: white;
+  color: var(--accent);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.editor {
+  margin-top: 1rem;
+  padding: clamp(0.8rem, 4vw, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+
+.editor h3 {
+  margin: 0 0 0.95rem;
+  font-size: 1.05rem;
+}
+
+.editorFields {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 0.95rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.input:read-only {
+  background: var(--brand-tint);
+}
+
+.editorActions,
+.cardActions {
+  margin-top: 0.9rem;
+}
+
+.feedback:not(:empty),
+.error,
+.conflict {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.88rem;
+}
+
+.feedback:not(:empty) {
+  background: var(--brand-tint);
+  color: var(--ink);
+}
+
+.error[role="alert"] {
+  background: #f7e9e6;
+  color: #822f28;
+}
+
+.conflict {
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.conflict p {
+  margin-top: 0;
+}
+
+.conflict details {
+  margin-block: 0.5rem 0.75rem;
+}
+
+.conflict summary {
+  margin-bottom: 0.65rem;
+  color: var(--accent);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+@media (max-width: 32rem) {
+  .editorFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

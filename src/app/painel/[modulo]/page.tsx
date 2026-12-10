@@ -2,9 +2,13 @@ import { notFound } from "next/navigation";
 import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
+import { saveEmployee } from "@/features/employees/actions";
+import { getEmployeeDirectory, getOwnEmployeeRecord } from "@/features/employees/data";
+import { EmployeeDirectory } from "@/features/employees/employee-directory";
 import { getHourBank } from "@/features/hour-bank/data";
 import { LiveHourBankScreen } from "@/features/hour-bank/hour-bank-screen";
 import { ModulePage } from "@/features/portal/module-page";
+import { SelfProfile } from "@/features/portal/self-profile";
 import { createRequest, decideRequest, recordPointAdjustment } from "@/features/requests/actions";
 import { getRequests } from "@/features/requests/data";
 import { LiveRequestScreen } from "@/features/requests/request-screen";
@@ -28,6 +32,30 @@ export default async function PanelModulePage({ params, searchParams }: {
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "colaboradores") {
+    const { entries, availableProfiles, error } = await getEmployeeDirectory(profile);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <EmployeeDirectory
+          entries={entries}
+          availableProfiles={availableProfiles}
+          unitName={profile.unitName}
+          onSave={saveEmployee.bind(null, profile.unitId)}
+          error={error}
+        />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "meus-dados") {
+    const { employee, loadError } = await getOwnEmployeeRecord(profile);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <SelfProfile profile={profile} employee={employee} loadError={loadError} />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "aprovacoes" || module.slug === "minhas-solicitacoes") {
     const { requests, error } = await getRequests(profile);
@@ -95,7 +123,7 @@ export default async function PanelModulePage({ params, searchParams }: {
   }
 
   const managesShifts = module.slug === "escalas";
-  const staff = module.slug === "colaboradores" || managesShifts ? await getStaffDirectory() : [];
+  const staff = managesShifts ? await getStaffDirectory() : [];
 
   if (!managesShifts && module.slug !== "minha-escala") {
     return <ModulePage module={module} profile={profile} staff={staff} query={query} />;

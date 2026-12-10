@@ -39,7 +39,10 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 
 ## Colaboradores e escalas
 
-- Em **Colaboradores**, o RH busca pessoas da unidade, filtra por situação, abre o perfil e acessa a escala de um colaborador ativo.
+- Em **Colaboradores**, o RH busca pessoas da unidade ativa por nome, matrícula, cargo ou setor, filtra pela situação cadastral e cadastra ou edita dados funcionais. É possível registrar nome, cargo, setor, matrícula, admissão, vínculo, gestor e carga horária semanal.
+- Cadastros podem ser feitos antes da liberação do acesso. O RH pode associar a ficha a um perfil de colaborador já disponível na mesma unidade. A gestão do acesso fica no Hub. Perfis existentes continuam na lista e podem ter seus dados complementados.
+- O colaborador vinculado consulta somente a própria ficha em **Meus dados**. Carga horária e situação na ficha são dados cadastrais. Os turnos continuam em **Escalas**.
+- Aplique a migração `create_employee_records` antes de publicar o cadastro funcional.
 - Em **Escalas**, o RH filtra por mês e colaborador e pode cadastrar, corrigir horários ou cancelar um turno. A primeira versão aceita um turno ativo por pessoa e dia, com entrada e saída no mesmo dia e intervalo opcional.
 - Em **Meus dados**, o colaborador pode conferir o próprio perfil e abrir **Minha escala**. No calendário mensal, os dias com turno ficam destacados. Ao selecionar uma data, ele consulta a entrada, a saída e o intervalo do próprio turno.
 - A migração `create_shifts` cria as regras de acesso e mantém turnos cancelados no banco. Em produção são necessários perfis de RH e colaborador ativos e vinculados à unidade.

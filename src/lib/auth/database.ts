@@ -76,6 +76,25 @@ type HourBankSources = {
   >>;
 };
 
+type EmployeeRecordRow = {
+  id: string;
+  unit_id: string;
+  profile_id: string | null;
+  full_name: string;
+  job_title: string | null;
+  department: string | null;
+  registration_number: string | null;
+  admission_date: string | null;
+  employment_type: string | null;
+  supervisor_name: string | null;
+  weekly_minutes: number | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  updated_by: string;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -113,6 +132,12 @@ export type Database = {
       };
       employee_requests: {
         Row: EmployeeRequestRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      employee_records: {
+        Row: EmployeeRecordRow;
         Insert: never;
         Update: never;
         Relationships: [];
@@ -160,6 +185,24 @@ export type Database = {
       get_hour_bank_inputs: {
         Args: { request_unit_id: string; source_before: string; request_employee_id?: string };
         Returns: HourBankSources;
+      };
+      save_employee_record: {
+        Args: {
+          record_id: string;
+          request_unit_id: string;
+          record_name: string;
+          record_active: boolean;
+          record_position?: string;
+          record_department?: string;
+          record_registration?: string;
+          record_admission_date?: string;
+          record_employment_type?: string;
+          record_supervisor?: string;
+          record_weekly_minutes?: number;
+          record_profile_id?: string;
+          expected_updated_at?: string;
+        };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;
