@@ -1,0 +1,268 @@
+.heading,
+.filters,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+}
+
+.heading {
+  justify-content: space-between;
+}
+
+.heading p {
+  margin: 0.2rem 0 0;
+  font-size: 0.83rem;
+}
+
+.filters {
+  align-items: end;
+  margin-top: 0.9rem;
+}
+
+.filters .field {
+  min-width: min(100%, 11rem);
+}
+
+.actions {
+  margin-top: 0.85rem;
+}
+
+.primary,
+.secondary,
+.danger {
+  display: inline-flex;
+  min-height: 2.65rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--brand-deep);
+}
+
+.secondary {
+  border-color: var(--line);
+  background: white;
+  color: var(--accent);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--brand-tint);
+}
+
+.danger {
+  background: #8c3029;
+  color: white;
+}
+
+.danger:hover:not(:disabled) {
+  background: #6d2723;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.editor {
+  margin-top: 0.9rem;
+  padding: clamp(0.75rem, 4vw, 1.15rem);
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: var(--paper);
+}
+
+.editorFields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields,
+.benefitFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 0.9rem;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+}
+
+.benefitEditor,
+.savedBenefits {
+  margin-top: 1rem;
+}
+
+.benefitEditor h3,
+.savedBenefits h3,
+.commission h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+
+.benefitFields {
+  min-width: 0;
+  margin: 0.65rem 0 0;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: white;
+}
+
+.benefitFields button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.benefitList,
+.commissions {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.benefitList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.total {
+  display: inline-block;
+  min-width: min(100%, 12rem);
+  margin: 0.9rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  background: var(--brand-tint);
+  color: var(--ink);
+}
+
+.total dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 750;
+}
+
+.total dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.commission {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.commissionText {
+  min-width: 0;
+}
+
+.commissionValue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cancelled {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #eef1ef;
+  color: #4f605b;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.confirm,
+.conflict {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--paper);
+}
+
+.confirm p,
+.conflict p {
+  margin-top: 0;
+}
+
+.conflict button {
+  margin-top: 0.6rem;
+}
+
+.feedback:not(:empty),
+.error[role="alert"] {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
+  font-size: 0.86rem;
+}
+
+.feedback:not(:empty) {
+  background: var(--brand-tint);
+  color: var(--ink);
+}
+
+.error[role="alert"] {
+  background: #f7e9e6;
+  color: #822f28;
+}
+
+@media (max-width: 32rem) {
+  .fields,
+  .benefitFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

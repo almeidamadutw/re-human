@@ -2,6 +2,7 @@ export type Role = "rh" | "colaborador";
 export type EmployeeRequestType = "ajuste-ponto" | "compensacao";
 export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
 export type PointAdjustmentOperation = "adicionar" | "substituir" | "remover";
+export type CompanySalaryPeriod = "mensal" | "quinzenal" | "semanal" | "diaria" | "hora";
 
 type ProfileRow = {
   id: string;
@@ -93,6 +94,22 @@ type EmployeeRecordRow = {
   updated_at: string;
   created_by: string;
   updated_by: string;
+};
+
+type CompanyBenefit = { name: string; amountCents: number | null };
+type CompanySettingsData = {
+  salaryCents: number | null;
+  salaryPeriod: CompanySalaryPeriod | null;
+  transportCents: number | null;
+  benefits: CompanyBenefit[];
+  updatedAt: string;
+};
+type CompanyCommissionData = {
+  id: string;
+  amountCents: number;
+  reference: string | null;
+  updatedAt: string;
+  cancelledAt: string | null;
 };
 
 export type Database = {
@@ -223,6 +240,44 @@ export type Database = {
           record_profile_id?: string;
           expected_updated_at?: string;
           record_details?: Record<string, string>;
+        };
+        Returns: boolean;
+      };
+      get_employee_company_data: {
+        Args: { record_id: string; request_unit_id: string; request_competence: string };
+        Returns: { settings: CompanySettingsData | null; commissions: CompanyCommissionData[] } | null;
+      };
+      save_employee_company_details: {
+        Args: {
+          record_id: string;
+          request_unit_id: string;
+          expected_updated_at?: string;
+          salary_cents?: number;
+          salary_period?: CompanySalaryPeriod;
+          transport_cents?: number;
+          benefits?: CompanyBenefit[];
+        };
+        Returns: boolean;
+      };
+      save_employee_commission: {
+        Args: {
+          commission_id: string;
+          record_id: string;
+          request_unit_id: string;
+          request_competence: string;
+          amount_cents: number;
+          reference?: string;
+          expected_updated_at?: string;
+        };
+        Returns: boolean;
+      };
+      cancel_employee_commission: {
+        Args: {
+          commission_id: string;
+          record_id: string;
+          request_unit_id: string;
+          request_competence: string;
+          expected_updated_at: string;
         };
         Returns: boolean;
       };

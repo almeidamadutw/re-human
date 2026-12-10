@@ -44,10 +44,17 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 - Cadastros podem ser feitos antes da liberação do acesso. O RH pode associar a ficha a um perfil de colaborador já disponível na mesma unidade. A gestão do acesso fica no Hub. Perfis existentes continuam na lista e podem ter seus dados complementados.
 - O colaborador vinculado consulta somente a própria ficha em **Meus dados**. Carga horária e situação na ficha são dados cadastrais. Os turnos continuam em **Escalas**.
 - Aplique as migrações `create_employee_records` e `add_employee_private_details` antes de publicar a ficha completa.
+
 - Em **Escalas**, o RH filtra por mês e colaborador e pode cadastrar, corrigir horários ou cancelar um turno. A primeira versão aceita um turno ativo por pessoa e dia, com entrada e saída no mesmo dia e intervalo opcional.
 - Em **Meus dados**, o colaborador pode conferir o próprio perfil e abrir **Minha escala**. No calendário mensal, os dias com turno ficam destacados. Ao selecionar uma data, ele consulta a entrada, a saída e o intervalo do próprio turno.
 - A migração `create_shifts` cria as regras de acesso e mantém turnos cancelados no banco. Em produção são necessários perfis de RH e colaborador ativos e vinculados à unidade.
 - A demonstração permite simular o fluxo com dados fictícios. As alterações ficam disponíveis na aba em uso ao alternar entre os dois perfis.
+
+## Dados da empresa
+
+- Depois de salvar a ficha principal, o RH abre **Dados da empresa** em **Colaboradores**. A seção reúne o vínculo, a remuneração base e sua periodicidade, o vale-transporte mensal e os benefícios. O valor mensal de cada benefício é opcional.
+- O RH registra comissões manualmente por competência e pode indicar a meta ou referência. Lançamentos cancelados permanecem no histórico e ficam fora do total do mês.
+- Cada colaborador consulta seus valores em **Meus dados → Dados da empresa**. Aplique a migração `employee_company_compensation` antes de publicar essas telas.
 
 ## Ponto, banco de horas e solicitações
 

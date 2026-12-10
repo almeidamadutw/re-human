@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarRange, UserRound } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, CalendarRange, UserRound } from "lucide-react";
 import { moduleHref } from "@/features/dashboard/modules";
 import { formatAdmissionDate, formatWeeklyLoad, type EmployeeFields } from "@/features/employees/types";
 import type { Profile } from "@/lib/auth/profile";
@@ -31,6 +31,13 @@ export function SelfProfile({ profile, preview = false, employee, loadError }: P
         )}
       </dl>
       {loadError && <p className={styles.empty} role="alert">{loadError}</p>}
+      {profile.role === "colaborador" && employee && !preview && (
+        <Link className={styles.action} href="/painel/meus-dados/empresa" prefetch={false}>
+          <BriefcaseBusiness aria-hidden="true" size={17} />
+          Dados da empresa
+          <ArrowUpRight aria-hidden="true" size={16} />
+        </Link>
+      )}
       {profile.role === "colaborador" && (
         <Link
           className={styles.action}

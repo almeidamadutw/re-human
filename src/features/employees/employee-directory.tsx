@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarRange, ChevronDown, Clock3, Hourglass, Pencil, Plus, Search } from "lucide-react";
+import { BriefcaseBusiness, CalendarRange, ChevronDown, Clock3, Hourglass, Pencil, Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import layout from "@/features/portal/module-page.module.css";
@@ -451,6 +451,16 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
                         <button type="button" className={styles.secondary} disabled={Boolean(editor) || Boolean(error)} onClick={() => open(entry)}>
                           <Pencil aria-hidden="true" size={16} />{entry.updatedAt ? "Editar cadastro" : "Completar cadastro"}
                         </button>
+                        {entry.updatedAt && (
+                          <Link
+                            className={styles.secondary}
+                            href={`/painel/colaboradores/${encodeURIComponent(entry.id)}/empresa`}
+                            prefetch={false}
+                          >
+                            <BriefcaseBusiness aria-hidden="true" size={16} />
+                            Dados da empresa
+                          </Link>
+                        )}
                         {canViewOperations && (
                           <>
                             <Link className={styles.secondary} href={`/painel/escalas${employeeQuery}`}><CalendarRange aria-hidden="true" size={16} />Ver escala</Link>
