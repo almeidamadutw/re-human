@@ -29,7 +29,8 @@ export function StaffDirectory({ staff, preview = false, unitName }: StaffDirect
   const term = normalize(search);
   const scheduleUrl = moduleHref("escalas", "rh", preview);
   const connector = preview ? "&" : "?";
-  const results = staff.filter((member) =>
+  const employees = staff.filter((member) => member.role === "colaborador");
+  const results = employees.filter((member) =>
     (status === "all" || member.active === (status === "active")) &&
     normalize(member.fullName).includes(term),
   );
@@ -70,7 +71,6 @@ export function StaffDirectory({ staff, preview = false, unitName }: StaffDirect
       {results.length > 0 ? (
         <ul className={styles.people} role="list">
           {results.map((member) => {
-            const roleLabel = member.role === "rh" ? "RH" : "Colaborador";
             const statusLabel = member.active ? "Ativo" : "Inativo";
             return (
               <li key={member.id}>
@@ -78,7 +78,7 @@ export function StaffDirectory({ staff, preview = false, unitName }: StaffDirect
                   <summary className={styles.personSummary}>
                     <span className={styles.personName}>
                       <strong>{member.fullName}</strong>
-                      <span>{roleLabel}</span>
+                      <span>Colaborador</span>
                     </span>
                     <span className={styles.status} data-active={member.active}>{statusLabel}</span>
                     <ChevronDown className={styles.disclosureIcon} aria-hidden="true" size={18} />
@@ -87,10 +87,10 @@ export function StaffDirectory({ staff, preview = false, unitName }: StaffDirect
                     <dl className={styles.facts}>
                       <div><dt>Nome</dt><dd>{member.fullName}</dd></div>
                       {unitName && <div><dt>Unidade</dt><dd>{unitName}</dd></div>}
-                      <div><dt>Perfil de acesso</dt><dd>{roleLabel}</dd></div>
+                      <div><dt>Perfil de acesso</dt><dd>Colaborador</dd></div>
                       <div><dt>Situação</dt><dd>{statusLabel}</dd></div>
                     </dl>
-                    {member.active && member.role === "colaborador" && (
+                    {member.active && (
                       <Link
                         className={styles.action}
                         href={`${scheduleUrl}${connector}colaborador=${encodeURIComponent(member.id)}`}
@@ -108,7 +108,7 @@ export function StaffDirectory({ staff, preview = false, unitName }: StaffDirect
         </ul>
       ) : (
         <p className={styles.empty}>
-          {staff.length ? "Nenhuma pessoa corresponde aos filtros." : "Ainda não há perfis nesta unidade."}
+          {employees.length ? "Nenhuma pessoa corresponde aos filtros." : "Ainda não há colaboradores nesta unidade."}
         </p>
       )}
     </section>

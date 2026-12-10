@@ -62,7 +62,7 @@ export async function getEmployeeDirectory(profile: Profile): Promise<Directory>
   }));
   const availableProfiles: EmployeeProfile[] = [];
   for (const person of staff) {
-    if (linked.has(person.id)) continue;
+    if (person.role !== "colaborador" || linked.has(person.id)) continue;
     entries.push({
       id: person.id,
       profileId: person.id,
@@ -77,9 +77,7 @@ export async function getEmployeeDirectory(profile: Profile): Promise<Directory>
       active: person.active,
       ...profileDetails(person),
     });
-    if (person.role === "colaborador") {
-      availableProfiles.push({ id: person.id, fullName: person.fullName, active: person.active });
-    }
+    availableProfiles.push({ id: person.id, fullName: person.fullName, active: person.active });
   }
   return { entries, availableProfiles };
 }
