@@ -1,4 +1,6 @@
-import type { EmployeeRequestStatus, EmployeeRequestType } from "@/lib/auth/database";
+import type { EmployeeRequestStatus, EmployeeRequestType, PointAdjustmentOperation } from "@/lib/auth/database";
+
+export type { PointAdjustmentOperation };
 
 export const requestTypes = {
   "ajuste-ponto": "Ajuste de ponto",
@@ -28,11 +30,27 @@ export type CreateRequestInput = {
 
 export type DecideRequestInput = { id: string; result: DecisionResult; note: string };
 
+export type PointAdjustmentInput = {
+  id: string;
+  operation: PointAdjustmentOperation;
+  originalTime: string | null;
+  effectiveTime: string | null;
+  approvePending: boolean;
+  note: string;
+};
+
 export type RequestRecord = CreateRequestInput & {
   employeeId: string;
   employeeName: string;
   createdAt: string;
   decision?: { result: DecisionResult; date: string; note: string; reviewerName: string };
+  adjustment?: {
+    operation: PointAdjustmentOperation;
+    originalTime: string | null;
+    effectiveTime: string | null;
+    recordedAt: string;
+    recordedByName: string;
+  };
 };
 
 export type RequestActionResult = { ok: boolean; message: string; refresh?: true };
@@ -68,4 +86,8 @@ export function isRequestDate(value: unknown): value is string {
 
 export function isDecisionResult(value: unknown): value is DecisionResult {
   return value === "aprovada" || value === "recusada";
+}
+
+export function isPointAdjustmentOperation(value: unknown): value is PointAdjustmentOperation {
+  return value === "adicionar" || value === "substituir" || value === "remover";
 }

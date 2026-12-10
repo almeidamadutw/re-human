@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from "react";
 import { moduleHref } from "@/features/dashboard/modules";
 import layout from "@/features/portal/module-page.module.css";
 import {
@@ -18,6 +18,7 @@ import {
 import {
   formatRequestDay,
   formatRequestEvent,
+  isPointAdjustmentOperation,
   isRequestDate,
   isRequestIntent,
   maxRequestTextLength,
@@ -26,6 +27,8 @@ import {
   type CreateRequestInput,
   type DecideRequestInput,
   type DecisionResult,
+  type PointAdjustmentInput,
+  type PointAdjustmentOperation,
   type RequestActionResult,
   type RequestIntent,
   type RequestRecord,
@@ -41,8 +44,35 @@ type Props = {
 
 type RequestDetails = Omit<CreateRequestInput, "id">;
 type ReviewRequest = (input: DecideRequestInput) => RequestActionResult | Promise<RequestActionResult>;
+type AdjustRequest = (input: PointAdjustmentInput) => Promise<RequestActionResult>;
+type ReviewMode = DecisionResult | "completar";
 const requestError = "Não foi possível enviar a solicitação. Tente novamente.";
 const reviewError = "Não foi possível registrar a decisão. Tente novamente.";
+const adjustmentError = "Não foi possível registrar o ajuste. Tente novamente.";
+const confirmationLabels = {
+  aprovada: "Confirmar aprovação",
+  recusada: "Confirmar recusa",
+  completar: "Registrar ajuste",
+} satisfies Record<ReviewMode, string>;
+
+function readClockTime(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value)) return null;
+  return value.length === 5 ? `${value}:00` : value;
+}
+
+function formatClockTime(value: string) {
+  return value.length === 8 && value.endsWith(":00") ? value.slice(0, 5) : value;
+}
+
+function describeAdjustment({ operation, originalTime, effectiveTime }: NonNullable<RequestRecord["adjustment"]>) {
+  const original = originalTime ? formatClockTime(originalTime) : "";
+  const effective = effectiveTime ? formatClockTime(effectiveTime) : "";
+  switch (operation) {
+    case "adicionar": return `Batida adicionada às ${effective}`;
+    case "substituir": return `Batida das ${original} substituída por ${effective}`;
+    case "remover": return `Batida das ${original} removida`;
+  }
+}
 
 function RequestForm({ intent, date, disabled, collectDetails = false, onSubmit }: Pick<Props, "intent" | "date"> & {
   disabled: boolean;
@@ -148,7 +178,7 @@ function RequestForm({ intent, date, disabled, collectDetails = false, onSubmit 
 }
 
 function RequestHistory({ request }: { request: RequestRecord }) {
-  const { decision } = request;
+  const { decision, adjustment } = request;
   return (
     <details className={styles.history}>
       <summary>Histórico</summary>
@@ -164,36 +194,90 @@ function RequestHistory({ request }: { request: RequestRecord }) {
             {decision.note && <p>{decision.note}</p>}
           </li>
         )}
+        {adjustment && (
+          <li>
+            <strong>Ajuste registrado por {adjustment.recordedByName}</strong>
+            <time dateTime={adjustment.recordedAt}>{formatRequestEvent(adjustment.recordedAt)}</time>
+          </li>
+        )}
       </ol>
     </details>
   );
 }
 
-function ReviewActions({ requestId, onReview }: {
-  requestId: string;
-  onReview: ReviewRequest;
+function AdjustmentFields({ requestedTime, operationField, disabled }: {
+  requestedTime: string | null;
+  operationField: RefObject<HTMLSelectElement | null>;
+  disabled: boolean;
+}) {
+  const id = useId();
+  const [operation, setOperation] = useState<PointAdjustmentOperation | "">("");
+
+  return (
+    <fieldset disabled={disabled} className={styles.fields}>
+      <legend>Detalhes do ajuste</legend>
+      <div className={styles.field}>
+        <label htmlFor={`${id}-operation`}>Operação</label>
+        <select ref={operationField} id={`${id}-operation`} name="operation" value={operation} onChange={(event) => {
+          const value = event.target.value;
+          setOperation(isPointAdjustmentOperation(value) ? value : "");
+        }} required>
+          <option value="">Selecione uma operação</option>
+          <option value="adicionar">Adicionar batida</option>
+          <option value="substituir">Substituir batida</option>
+          <option value="remover">Remover batida</option>
+        </select>
+      </div>
+      {operation && (
+        <div className={styles.adjustmentTimes}>
+          {operation !== "adicionar" && (
+            <div className={styles.field}>
+              <label htmlFor={`${id}-original`}>Horário da batida original</label>
+              <input id={`${id}-original`} name="originalTime" type="time" step={1} required />
+            </div>
+          )}
+          {operation !== "remover" && (
+            <div className={styles.field}>
+              <label htmlFor={`${id}-effective`}>Novo horário da batida</label>
+              <input id={`${id}-effective`} name="effectiveTime" type="time" step={1} defaultValue={requestedTime ?? ""} required />
+            </div>
+          )}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+function ReviewActions({ request, onReview, onAdjust, legacy = false }: {
+  request: RequestRecord;
+  onReview?: ReviewRequest;
+  onAdjust?: AdjustRequest;
+  legacy?: boolean;
 }) {
   const noteId = useId();
   const approveButton = useRef<HTMLButtonElement>(null);
   const refuseButton = useRef<HTMLButtonElement>(null);
   const noteField = useRef<HTMLTextAreaElement>(null);
+  const operationField = useRef<HTMLSelectElement>(null);
   const submitting = useRef(false);
-  const [pendingResult, setPendingResult] = useState<DecisionResult | null>(null);
+  const [pendingResult, setPendingResult] = useState<ReviewMode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const completing = pendingResult === "completar";
+  const needsAdjustment = completing || (pendingResult === "aprovada" && request.type === "ajuste-ponto" && Boolean(onAdjust));
 
   useEffect(() => {
-    if (pendingResult) noteField.current?.focus();
+    if (pendingResult) (operationField.current ?? noteField.current)?.focus();
   }, [pendingResult]);
 
   function dismiss() {
-    const trigger = pendingResult === "aprovada" ? approveButton : refuseButton;
+    const trigger = pendingResult === "recusada" ? refuseButton : approveButton;
     setPendingResult(null);
     setError("");
     trigger.current?.focus();
   }
 
-  function choose(result: DecisionResult) {
+  function choose(result: ReviewMode) {
     setError("");
     setPendingResult(result);
   }
@@ -201,16 +285,47 @@ function ReviewActions({ requestId, onReview }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!pendingResult || submitting.current) return;
-    const note = String(new FormData(event.currentTarget).get("note") ?? "").trim();
+    const values = new FormData(event.currentTarget);
+    const note = String(values.get("note") ?? "").trim();
+    let recordDecision: (() => RequestActionResult | Promise<RequestActionResult>) | undefined;
+    if (needsAdjustment && onAdjust) {
+      const operation = values.get("operation");
+      if (!isPointAdjustmentOperation(operation)) {
+        setError("Selecione como corrigir a batida.");
+        return;
+      }
+      const originalTime = operation !== "adicionar" ? readClockTime(values.get("originalTime")) : null;
+      const effectiveTime = operation !== "remover" ? readClockTime(values.get("effectiveTime")) : null;
+      if ((operation !== "adicionar" && !originalTime) || (operation !== "remover" && !effectiveTime)) {
+        setError("Preencha os horários da operação selecionada.");
+        return;
+      }
+      if (operation === "substituir" && originalTime === effectiveTime) {
+        setError("O novo horário deve ser diferente da batida original.");
+        return;
+      }
+      recordDecision = () => onAdjust({
+        id: request.id,
+        operation,
+        originalTime,
+        effectiveTime,
+        approvePending: !completing,
+        note,
+      });
+    } else if (pendingResult !== "completar" && onReview) {
+      recordDecision = () => onReview({ id: request.id, result: pendingResult, note });
+    }
+    if (!recordDecision) return;
+
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
-      const result = await onReview({ id: requestId, result: pendingResult, note });
+      const result = await recordDecision();
       if (result.ok) setPendingResult(null);
       else setError(result.message);
     } catch {
-      setError(reviewError);
+      setError(needsAdjustment ? adjustmentError : reviewError);
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -220,19 +335,24 @@ function ReviewActions({ requestId, onReview }: {
   return (
     <>
       <div className={styles.actions}>
-        <button ref={approveButton} type="button" className={styles.primary} disabled={busy} onClick={() => choose("aprovada")}>Aprovar</button>
-        <button ref={refuseButton} type="button" className={styles.secondary} disabled={busy} onClick={() => choose("recusada")}>Recusar</button>
+        <button ref={approveButton} type="button" className={styles.primary} disabled={busy} onClick={() => choose(legacy ? "completar" : "aprovada")}>
+          {legacy ? "Completar ajuste" : "Aprovar"}
+        </button>
+        {!legacy && <button ref={refuseButton} type="button" className={styles.secondary} disabled={busy} onClick={() => choose("recusada")}>Recusar</button>}
       </div>
       {pendingResult && (
         <form onSubmit={submit} className={styles.confirm} key={pendingResult}>
-          <div className={styles.field}>
-            <label htmlFor={noteId}>Observação <span>(opcional)</span></label>
-            <textarea ref={noteField} id={noteId} name="note" rows={2} maxLength={maxRequestTextLength} disabled={busy} />
-          </div>
+          {needsAdjustment && <AdjustmentFields requestedTime={request.time} operationField={operationField} disabled={busy} />}
+          {!completing && (
+            <div className={styles.field}>
+              <label htmlFor={noteId}>Observação <span>(opcional)</span></label>
+              <textarea ref={noteField} id={noteId} name="note" rows={2} maxLength={maxRequestTextLength} disabled={busy} />
+            </div>
+          )}
           {error && <p role="alert" className={styles.error}>{error}</p>}
           <div className={styles.actions}>
-            <button type="submit" disabled={busy} className={pendingResult === "aprovada" ? styles.primary : styles.danger}>
-              {busy ? "Registrando…" : pendingResult === "aprovada" ? "Confirmar aprovação" : "Confirmar recusa"}
+            <button type="submit" disabled={busy} className={pendingResult === "recusada" ? styles.danger : styles.primary}>
+              {busy ? "Registrando…" : confirmationLabels[pendingResult]}
             </button>
             <button type="button" className={styles.secondary} disabled={busy} onClick={dismiss}>Voltar</button>
           </div>
@@ -249,11 +369,12 @@ function formatDuration(minutes: number) {
   return remainder ? `${hours} h ${remainder} min` : `${hours} h`;
 }
 
-function RequestList({ role, requests, error, onReview }: {
+function RequestList({ role, requests, error, onReview, onAdjust }: {
   role: Props["role"];
   requests?: RequestRecord[];
   error?: string;
   onReview?: ReviewRequest;
+  onAdjust?: AdjustRequest;
 }) {
   const id = useId();
   const isRH = role === "rh";
@@ -287,8 +408,10 @@ function RequestList({ role, requests, error, onReview }: {
         <ul className={styles.list} role="list">
           {visibleRequests.map((request) => {
             const status = request.decision?.result ?? "pendente";
+            const canReview = isRH && status === "pendente" && Boolean(onReview);
+            const canComplete = isRH && status === "aprovada" && request.type === "ajuste-ponto" && !request.adjustment && Boolean(onAdjust);
             return (
-              <li key={request.id} className={styles.card}>
+              <li key={request.id} id={`solicitacao-${request.id}`} className={styles.card}>
                 <article aria-label={`${requestTypes[request.type]}, ${formatRequestDay(request.date)}`}>
                   <header className={styles.cardHeader}>
                     <div>
@@ -300,10 +423,14 @@ function RequestList({ role, requests, error, onReview }: {
                     </div>
                     <span className={styles.badge} data-status={status}>{requestStatuses[status]}</span>
                   </header>
-                  {request.time && <p className={styles.detail}>Horário solicitado às {request.time.slice(0, 5)}</p>}
+                  {request.time && <p className={styles.detail}>Horário solicitado às {formatClockTime(request.time)}</p>}
                   {request.minutes !== null && <p className={styles.detail}>Duração solicitada de {formatDuration(request.minutes)}</p>}
                   <p className={styles.reason}>{request.reason}</p>
-                  {isRH && status === "pendente" && onReview && <ReviewActions requestId={request.id} onReview={onReview} />}
+                  {request.adjustment && <p className={styles.detail}>{describeAdjustment(request.adjustment)}</p>}
+                  {canComplete && <p className={styles.detail}>Detalhes do ajuste pendentes.</p>}
+                  {(canReview || canComplete) && (
+                    <ReviewActions request={request} onReview={onReview} onAdjust={onAdjust} legacy={canComplete} />
+                  )}
                   <RequestHistory request={request} />
                 </article>
               </li>
@@ -393,14 +520,15 @@ type LiveProps = Props & {
   error?: string;
   onCreate?: (input: CreateRequestInput) => Promise<RequestActionResult>;
   onDecide?: (input: DecideRequestInput) => Promise<RequestActionResult>;
+  onAdjust?: AdjustRequest;
 };
 
-export function LiveRequestScreen({ role, intent, date, requests, error, onCreate, onDecide }: LiveProps) {
+export function LiveRequestScreen({ role, intent, date, requests, error, onCreate, onDecide, onAdjust }: LiveProps) {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const requestIds = useRef(new Map<string, string>());
 
-  function showSuccess(message: string) {
+  function refreshWithMessage(message: string) {
     setMessage(message);
     router.refresh();
   }
@@ -414,7 +542,7 @@ export function LiveRequestScreen({ role, intent, date, requests, error, onCreat
     const result = await onCreate({ ...input, id });
     if (result.ok) {
       requestIds.current.delete(key);
-      showSuccess(result.message);
+      refreshWithMessage(result.message);
     }
     return result;
   }
@@ -423,11 +551,15 @@ export function LiveRequestScreen({ role, intent, date, requests, error, onCreat
     if (!onDecide) return { ok: false, message: reviewError };
     setMessage("");
     const result = await onDecide(input);
-    if (result.ok) showSuccess(result.message);
-    else if (result.refresh) {
-      setMessage(result.message);
-      router.refresh();
-    }
+    if (result.ok || result.refresh) refreshWithMessage(result.message);
+    return result;
+  }
+
+  async function adjust(input: PointAdjustmentInput): Promise<RequestActionResult> {
+    if (!onAdjust) return { ok: false, message: adjustmentError };
+    setMessage("");
+    const result = await onAdjust(input);
+    if (result.ok || result.refresh) refreshWithMessage(result.message);
     return result;
   }
 
@@ -444,7 +576,13 @@ export function LiveRequestScreen({ role, intent, date, requests, error, onCreat
         />
       )}
       <div role="status" className={styles.feedback}>{message && <p>{message}</p>}</div>
-      <RequestList role={role} requests={requests} error={error} onReview={onDecide && !error ? review : undefined} />
+      <RequestList
+        role={role}
+        requests={requests}
+        error={error}
+        onReview={onDecide && !error ? review : undefined}
+        onAdjust={onAdjust && !error ? adjust : undefined}
+      />
     </>
   );
 }

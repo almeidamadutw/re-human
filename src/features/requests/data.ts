@@ -18,7 +18,11 @@ export async function getRequests(profile: Profile): Promise<RequestPage> {
   while (true) {
     const query = client
       .from("employee_requests")
-      .select("id, employee_id, employee_name, request_type, request_date, reason, requested_minutes, requested_time, status, created_at, decided_at, decided_by_name, decision_note")
+      .select(`
+        id, employee_id, employee_name, request_type, request_date, reason, requested_minutes, requested_time,
+        status, created_at, decided_at, decided_by_name, decision_note, adjustment_operation, original_punch_time,
+        effective_punch_time, adjustment_recorded_at, adjustment_recorded_by_name
+      `)
       .eq("unit_id", profile.unitId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
@@ -48,6 +52,13 @@ export async function getRequests(profile: Profile): Promise<RequestPage> {
           date: row.decided_at,
           note: row.decision_note ?? "",
           reviewerName: row.decided_by_name,
+        } : undefined,
+        adjustment: row.adjustment_operation && row.adjustment_recorded_at && row.adjustment_recorded_by_name ? {
+          operation: row.adjustment_operation,
+          originalTime: row.original_punch_time,
+          effectiveTime: row.effective_punch_time,
+          recordedAt: row.adjustment_recorded_at,
+          recordedByName: row.adjustment_recorded_by_name,
         } : undefined,
       });
     }

@@ -32,6 +32,7 @@
 .filters {
   display: flex;
   flex-wrap: wrap;
+  align-items: end;
   gap: 0.7rem;
 }
 
@@ -44,7 +45,8 @@
   font-weight: 750;
 }
 
-.field select {
+.field select,
+.field input {
   width: 100%;
   min-width: 0;
   min-height: 2.75rem;
@@ -53,6 +55,7 @@
   border-radius: 0.6rem;
   background: white;
   color: var(--ink);
+  font: inherit;
 }
 
 .summary {
@@ -197,13 +200,15 @@
 .credit { color: var(--accent); }
 .debit { color: #8b3c35; }
 
-.action {
+.action,
+.filterButton {
   display: inline-flex;
   justify-self: start;
   align-items: center;
   gap: 0.45rem;
   min-height: 2.75rem;
   padding: 0.55rem 0.8rem;
+  border: 0;
   border-radius: 0.65rem;
   background: var(--brand-deep);
   color: white;
@@ -212,7 +217,10 @@
   text-decoration: none;
 }
 
-.action:hover { background: var(--navy); }
+.action:hover,
+.filterButton:hover { background: var(--navy); }
+
+.filterButton { cursor: pointer; }
 
 .empty {
   display: flex;
@@ -229,9 +237,135 @@
   color: var(--accent);
 }
 
+.notice {
+  display: flex;
+  align-items: start;
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border-radius: 0.65rem;
+  background: #fff5eb;
+  color: #78401e;
+  font-size: 0.86rem;
+}
+
+.notice svg { flex: none; }
+.notice p { margin: 0; }
+
+.tableWrap { overflow-x: auto; }
+
+.table {
+  width: 100%;
+  margin-top: 0.6rem;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.83rem;
+}
+
+.table :is(th, td) {
+  padding: 0.65rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table :is(th, td):first-child { padding-left: 0; }
+.table :is(th, td):last-child { padding-right: 0; }
+
+.table thead th {
+  color: var(--muted);
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.table td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table a,
+.issueLink {
+  color: var(--brand-deep);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.4fr);
+  align-items: start;
+  gap: 0.55rem 0.9rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.dayDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.8rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.dayDetails dt {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.dayDetails dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayDetails dd.approved {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.issueList {
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+  font-size: 0.83rem;
+}
+
+.issueList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.issueList p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+}
+
+.issueLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+.priorIssues {
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+}
+
+.priorIssues summary {
+  color: var(--brand-deep);
+  font-weight: 750;
+  cursor: pointer;
+}
+
 @media (max-width: 39rem) {
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .field { flex: 1 1 9rem; }
+  .day { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 24rem) {

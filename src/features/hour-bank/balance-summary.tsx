@@ -4,12 +4,15 @@ import styles from "./hour-bank.module.css";
 
 type Balances = Pick<ReturnType<typeof summarizeLedger>, "previous" | "credits" | "debits" | "closing">;
 
-export function BalanceSummary({ balances }: { balances?: Balances }) {
+export function BalanceSummary({ balances, closingLabel = "Saldo ao fim do mês" }: {
+  balances?: Balances;
+  closingLabel?: string;
+}) {
   const metrics = [
     { label: "Saldo anterior", amount: balances?.previous, Icon: History },
     { label: "Créditos do mês", amount: balances?.credits, Icon: ArrowUpRight },
     { label: "Débitos do mês", amount: balances?.debits, Icon: ArrowDownLeft },
-    { label: "Saldo ao fim do mês", amount: balances?.closing, Icon: Clock3, closing: true },
+    { label: closingLabel, amount: balances?.closing, Icon: Clock3, closing: true },
   ];
 
   return (

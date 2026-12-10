@@ -61,6 +61,12 @@
   gap: 0.8rem;
 }
 
+.adjustmentTimes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.8rem;
+}
+
 .field {
   display: grid;
   min-width: 0;
@@ -180,6 +186,11 @@
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   background: white;
+  scroll-margin-top: 5rem;
+}
+
+.card:target {
+  border-color: var(--accent);
 }
 
 .cardHeader {
@@ -282,6 +293,18 @@
   border: 1px solid var(--line);
   border-radius: 0.65rem;
   background: var(--paper);
+}
+
+.confirm legend {
+  margin-bottom: 0.75rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.confirm fieldset + .field {
+  margin-top: 0.95rem;
 }
 
 .feedback:not(:empty),

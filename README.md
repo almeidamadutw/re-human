@@ -50,10 +50,13 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 - Em **Ponto e jornada**, o RH importa o arquivo Excel `.xlsx` original do aparelho. O navegador lê a aba **Registros** sem enviar o arquivo. Na conferência, o RH vincula os códigos da planilha às pessoas da unidade ou escolhe ignorá-los e vê quantas marcações serão inseridas antes de confirmar.
 - Após confirmar, o sistema registra apenas as marcações vinculadas aos colaboradores. Reimportar a mesma pessoa, data e horário não insere outra batida. O RH filtra a unidade por mês e pessoa, e em **Meu ponto** o colaborador vê as próprias batidas originais por dia. O sistema preserva os horários do aparelho sem classificar entrada, intervalo e saída automaticamente.
 - Na demo, **Ponto e jornada** e **Meu ponto** continuam mostrando marcações fictícias, situações e o caminho para solicitar um ajuste.
-- **Banco de horas** e **Meu banco de horas** mostram saldo anterior, créditos, débitos e extrato. O colaborador pode iniciar uma solicitação de compensação.
 - Em **Minhas solicitações**, o colaborador envia pedidos de ajuste de ponto ou compensação de horas e acompanha a decisão. É possível iniciar os pedidos pelo **Meu ponto** e pelo **Meu banco de horas**.
 - Em **Aprovações**, o RH consulta os pedidos da unidade selecionada e pode aprovar ou recusar cada pedido pendente, com observação opcional. O histórico registra o responsável e a data da decisão. Aplique a migração `create_employee_requests` antes de publicar essas telas.
-- A decisão registra o resultado do pedido. A aplicação de ajustes às marcações e o cálculo dos saldos de horas ficam para a implementação desses fluxos. Os exemplos e decisões da demo ficam na sessão da aba.
+- Em ajustes de ponto, o RH confirma se a batida deve ser adicionada, substituída ou removida ao aprovar o pedido. Ajustes já aprovados antes desse fluxo podem ser completados em **Aprovações**. A marcação importada continua disponível no espelho de ponto, e o histórico guarda a operação usada na apuração.
+- **Banco de horas** e **Meu banco de horas** mostram o saldo apurado no histórico disponível, créditos, débitos e extrato por mês. O RH pode filtrar por colaborador dentro da unidade selecionada. O colaborador pode iniciar uma solicitação de compensação.
+- O cálculo compara a escala descontando o intervalo com as batidas válidas em pares de entrada e saída. A compensação aprovada é identificada dentro do débito correspondente para que a falta de horas seja contada uma vez. Compensação de jornada inteira também pode ser confirmada em um dia sem batidas.
+- Dias com dados insuficientes ficam para conferência fora do saldo apurado. A data atual entra na apuração a partir do dia seguinte, no horário de São Paulo. O saldo pode mudar quando a escala, as batidas ou as decisões forem atualizadas. Os exemplos e decisões da demo ficam na sessão da aba.
+- Aplique as migrações `structure_employee_point_adjustments` e `read_hour_bank_inputs` antes de publicar o banco de horas.
 
 ## Identidade visual
 

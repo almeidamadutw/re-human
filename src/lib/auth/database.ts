@@ -1,6 +1,7 @@
 export type Role = "rh" | "colaborador";
 export type EmployeeRequestType = "ajuste-ponto" | "compensacao";
 export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
+export type PointAdjustmentOperation = "adicionar" | "substituir" | "remover";
 
 type ProfileRow = {
   id: string;
@@ -58,6 +59,21 @@ type EmployeeRequestRow = {
   decided_by: string | null;
   decided_by_name: string | null;
   decision_note: string | null;
+  adjustment_operation: PointAdjustmentOperation | null;
+  original_punch_time: string | null;
+  effective_punch_time: string | null;
+  adjustment_recorded_at: string | null;
+  adjustment_recorded_by: string | null;
+  adjustment_recorded_by_name: string | null;
+};
+
+type HourBankSources = {
+  shifts: Array<ShiftTimes & Pick<ShiftRow, "employee_id" | "shift_date">>;
+  punches: AttendancePunchInput[];
+  requests: Array<Pick<EmployeeRequestRow,
+    "id" | "employee_id" | "request_type" | "request_date" | "decided_at" | "requested_minutes"
+    | "adjustment_operation" | "original_punch_time" | "effective_punch_time" | "adjustment_recorded_at"
+  >>;
 };
 
 export type Database = {
@@ -128,6 +144,22 @@ export type Database = {
           decision_note: string;
         };
         Returns: boolean;
+      };
+      record_employee_point_adjustment: {
+        Args: {
+          request_id: string;
+          request_unit_id: string;
+          operation: PointAdjustmentOperation;
+          original_time?: string;
+          effective_time?: string;
+          approve_pending?: boolean;
+          decision_note?: string;
+        };
+        Returns: boolean;
+      };
+      get_hour_bank_inputs: {
+        Args: { request_unit_id: string; source_before: string; request_employee_id?: string };
+        Returns: HourBankSources;
       };
     };
     Enums: Record<string, never>;

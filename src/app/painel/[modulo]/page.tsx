@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
+import { getHourBank } from "@/features/hour-bank/data";
+import { LiveHourBankScreen } from "@/features/hour-bank/hour-bank-screen";
 import { ModulePage } from "@/features/portal/module-page";
-import { createRequest, decideRequest } from "@/features/requests/actions";
+import { createRequest, decideRequest, recordPointAdjustment } from "@/features/requests/actions";
 import { getRequests } from "@/features/requests/data";
 import { LiveRequestScreen } from "@/features/requests/request-screen";
 import { isRequestDate, isRequestIntent } from "@/features/requests/types";
@@ -40,6 +42,31 @@ export default async function PanelModulePage({ params, searchParams }: {
           date={isRequestDate(query.data) ? query.data : undefined}
           onCreate={isRH ? undefined : createRequest.bind(null, profile.unitId)}
           onDecide={isRH ? decideRequest.bind(null, profile.unitId) : undefined}
+          onAdjust={isRH ? recordPointAdjustment.bind(null, profile.unitId) : undefined}
+        />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "banco-de-horas" || module.slug === "meu-banco-de-horas") {
+    const { month, today } = getShiftPeriod(mes);
+    const isRH = profile.role === "rh";
+    const staff = isRH ? (await getStaffDirectory()).filter((member) => member.role === "colaborador") : [];
+    const members = isRH
+      ? staff.map(({ id, fullName }) => ({ id, name: fullName }))
+      : [{ id: profile.id, name: profile.fullName }];
+    const selectedEmployeeId = isRH ? staff.find((member) => member.id === colaborador)?.id : undefined;
+    const { calculation, error } = await getHourBank(profile, month, today, selectedEmployeeId);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <LiveHourBankScreen
+          role={profile.role}
+          month={month}
+          today={today}
+          calculation={calculation}
+          members={members}
+          selectedEmployeeId={selectedEmployeeId}
+          error={error}
         />
       </ModulePage>
     );
