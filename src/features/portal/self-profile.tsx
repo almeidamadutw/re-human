@@ -22,7 +22,6 @@ export function SelfProfile({ profile, preview = false, employee, loadError }: P
           <>
             {employee.jobTitle && <div><dt>Cargo</dt><dd>{employee.jobTitle}</dd></div>}
             {employee.department && <div><dt>Setor</dt><dd>{employee.department}</dd></div>}
-            {employee.registrationNumber && <div><dt>Matrícula</dt><dd>{employee.registrationNumber}</dd></div>}
             {employee.admissionDate && <div><dt>Admissão</dt><dd><time dateTime={employee.admissionDate}>{formatAdmissionDate(employee.admissionDate)}</time></dd></div>}
             {employee.employmentType && <div><dt>Vínculo</dt><dd>{employee.employmentType}</dd></div>}
             {employee.supervisorName && <div><dt>Gestor responsável</dt><dd>{employee.supervisorName}</dd></div>}

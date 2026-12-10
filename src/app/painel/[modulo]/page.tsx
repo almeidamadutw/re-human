@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
-import { saveEmployee } from "@/features/employees/actions";
+import { loadEmployeeDetails, saveEmployee } from "@/features/employees/actions";
 import { getEmployeeDirectory, getOwnEmployeeRecord } from "@/features/employees/data";
 import { EmployeeDirectory } from "@/features/employees/employee-directory";
 import { getHourBank } from "@/features/hour-bank/data";
@@ -42,6 +42,7 @@ export default async function PanelModulePage({ params, searchParams }: {
           availableProfiles={availableProfiles}
           unitName={profile.unitName}
           onSave={saveEmployee.bind(null, profile.unitId)}
+          onLoadDetails={loadEmployeeDetails.bind(null, profile.unitId)}
           error={error}
         />
       </ModulePage>

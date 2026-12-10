@@ -204,6 +204,28 @@ export type Database = {
         };
         Returns: boolean;
       };
+      get_employee_private_details: {
+        Args: { record_id: string; request_unit_id: string };
+        Returns: { details: Record<string, string>; updatedAt: string } | null;
+      };
+      save_employee_profile: {
+        Args: {
+          record_id: string;
+          request_unit_id: string;
+          record_name: string;
+          record_active: boolean;
+          record_position?: string;
+          record_department?: string;
+          record_admission_date?: string;
+          record_employment_type?: string;
+          record_supervisor?: string;
+          record_weekly_minutes?: number;
+          record_profile_id?: string;
+          expected_updated_at?: string;
+          record_details?: Record<string, string>;
+        };
+        Returns: boolean;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

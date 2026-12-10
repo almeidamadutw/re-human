@@ -6,7 +6,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import layout from "@/features/portal/module-page.module.css";
 import people from "@/features/portal/people.module.css";
-import { employeeFieldLimits, type EmployeeActionResult, type EmployeeEntry, type EmployeeFields, type EmployeeProfile, type SaveEmployeeInput } from "./types";
+import { EmployeePrivateFields, EmployeePrivateProfile } from "./employee-private-fields";
+import {
+  employeeFieldLimits,
+  emptyPrivateDetails,
+  type EmployeeActionResult,
+  type EmployeeDetailsResult,
+  type EmployeeEntry,
+  type EmployeeFields,
+  type EmployeePrivateDetails,
+  type EmployeeProfile,
+  type SaveEmployeeInput,
+} from "./types";
 import styles from "./employee-directory.module.css";
 
 type Props = {
@@ -14,16 +25,17 @@ type Props = {
   availableProfiles: EmployeeProfile[];
   unitName: string;
   onSave: (input: SaveEmployeeInput) => Promise<EmployeeActionResult>;
+  onLoadDetails: (id: string) => Promise<EmployeeDetailsResult>;
   error?: string;
 };
 
 type EmployeeDraft = Omit<EmployeeFields, "weeklyMinutes"> & { weeklyTime: string };
 type Status = "all" | "active" | "inactive";
-type OpenEditor = { entry: EmployeeEntry | null };
+type OpenEditor = { entry: EmployeeEntry | null; initialDetails?: Promise<EmployeeDetailsResult> };
+type PrivateDraft = { base: EmployeePrivateDetails; values: EmployeePrivateDetails; updatedAt: string | null };
 
 const textFields = [
   { key: "fullName", label: "Nome completo" },
-  { key: "registrationNumber", label: "Matrícula" },
   { key: "jobTitle", label: "Cargo" },
   { key: "department", label: "Setor" },
   { key: "employmentType", label: "Tipo de vínculo" },
@@ -46,7 +58,6 @@ function formatWeeklyTime(minutes: number | null | undefined) {
 function getDraft(entry: EmployeeEntry | null): EmployeeDraft {
   return {
     fullName: entry?.fullName ?? "",
-    registrationNumber: entry?.registrationNumber ?? "",
     jobTitle: entry?.jobTitle ?? "",
     department: entry?.department ?? "",
     employmentType: entry?.employmentType ?? "",
@@ -55,6 +66,22 @@ function getDraft(entry: EmployeeEntry | null): EmployeeDraft {
     weeklyTime: formatWeeklyTime(entry?.weeklyMinutes),
     active: entry?.active ?? true,
   };
+}
+
+function rebaseFields<Fields extends object>(current: Fields, previous: Fields, latest: Fields): Fields {
+  const merged = { ...latest };
+  for (const key of Object.keys(current) as (keyof Fields)[]) {
+    if (current[key] !== previous[key]) merged[key] = current[key];
+  }
+  return merged;
+}
+
+async function loadDetails(onLoadDetails: Props["onLoadDetails"], id: string): Promise<EmployeeDetailsResult> {
+  try {
+    return await onLoadDetails(id);
+  } catch {
+    return { ok: false, message: "Não foi possível carregar a ficha. Tente novamente." };
+  }
 }
 
 function parseWeeklyTime(value: string): number | null {
@@ -93,8 +120,9 @@ function EmployeeFacts({ entry, unitName }: { entry: EmployeeEntry; unitName: st
   );
 }
 
-function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSave, onClose, onSaved }: Pick<Props, "availableProfiles" | "unitName" | "onSave"> & {
+function EmployeeEditor({ entry, initialDetails, latestEntry, availableProfiles, unitName, onSave, onLoadDetails, onClose, onSaved }: Pick<Props, "availableProfiles" | "unitName" | "onSave" | "onLoadDetails"> & {
   entry: EmployeeEntry | null;
+  initialDetails?: Promise<EmployeeDetailsResult>;
   latestEntry?: EmployeeEntry;
   onClose: () => void;
   onSaved: (message: string) => void;
@@ -104,40 +132,90 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
   const nameInput = useRef<HTMLInputElement>(null);
   const newId = useRef<string | null>(null);
   const submitting = useRef(false);
+  const processedLoad = useRef<Promise<EmployeeDetailsResult> | undefined>(undefined);
   const [source, setSource] = useState(entry);
   const [draft, setDraft] = useState(() => getDraft(entry));
+  const [detailsRequest, setDetailsRequest] = useState(initialDetails);
+  const [privateDraft, setPrivateDraft] = useState<PrivateDraft | null>(() => entry?.updatedAt ? null : {
+    base: emptyPrivateDetails, values: emptyPrivateDetails, updatedAt: null,
+  });
   const [profileId, setProfileId] = useState(entry?.profileId ?? "");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<"save" | "rebase" | null>(null);
   const [error, setError] = useState("");
+  const [detailsError, setDetailsError] = useState("");
+  const busy = pending !== null;
   const newerEntry = latestEntry && source && (
     latestEntry.id !== source.id || latestEntry.updatedAt !== source.updatedAt || latestEntry.profileId !== source.profileId
   ) ? latestEntry : undefined;
   const unavailableProfile = Boolean(profileId && !source?.profileId && !availableProfiles.some((item) => item.id === profileId));
+  const detailsOutdated = Boolean(privateDraft && source?.updatedAt && privateDraft.updatedAt !== source.updatedAt);
+  const loadingDetails = !privateDraft && !detailsError;
 
   useEffect(() => nameInput.current?.focus(), []);
+
+  useEffect(() => {
+    if (!detailsRequest || processedLoad.current === detailsRequest) return;
+    let open = true;
+    void detailsRequest.then((result) => {
+      if (!open) return;
+      processedLoad.current = detailsRequest;
+      if (result.ok) {
+        setPrivateDraft({ base: result.details, values: result.details, updatedAt: result.updatedAt });
+        if (result.updatedAt !== entry?.updatedAt) router.refresh();
+      } else {
+        setDetailsError(result.message);
+      }
+    });
+    return () => { open = false; };
+  }, [detailsRequest, entry?.updatedAt, router]);
 
   function update<Key extends keyof EmployeeDraft>(key: Key, value: EmployeeDraft[Key]) {
     setDraft((current) => ({ ...current, [key]: value }));
   }
 
-  function keepChanges() {
-    if (!newerEntry) return;
-    const base = getDraft(source);
-    const next = getDraft(newerEntry);
-    const keys = Object.keys(next) as (keyof EmployeeDraft)[];
-    setDraft((current) => {
-      const changedFields = keys.filter((key) => current[key] !== base[key]);
-      const changes = Object.fromEntries(changedFields.map((key) => [key, current[key]]));
-      return { ...next, ...changes };
+  function updatePrivate(key: keyof EmployeePrivateDetails, value: string) {
+    setPrivateDraft((current) => current && { ...current, values: { ...current.values, [key]: value } });
+  }
+
+  function retryDetails() {
+    if (!entry?.updatedAt) return;
+    setDetailsError("");
+    setDetailsRequest(loadDetails(onLoadDetails, entry.id));
+  }
+
+  async function keepChanges() {
+    if (!newerEntry?.updatedAt || loadingDetails || submitting.current) return;
+    submitting.current = true;
+    setPending("rebase");
+    setError("");
+
+    const latestDetails = await loadDetails(onLoadDetails, newerEntry.id);
+    submitting.current = false;
+    setPending(null);
+
+    if (!latestDetails.ok) {
+      setError(latestDetails.message);
+      return;
+    }
+    if (latestDetails.updatedAt !== newerEntry.updatedAt) {
+      setError("O cadastro foi atualizado novamente. Confira a versão mais recente.");
+      router.refresh();
+      return;
+    }
+
+    setDraft((current) => rebaseFields(current, getDraft(source), getDraft(newerEntry)));
+    setPrivateDraft((current) => {
+      const values = current ? rebaseFields(current.values, current.base, latestDetails.details) : latestDetails.details;
+      return { base: latestDetails.details, values, updatedAt: latestDetails.updatedAt };
     });
     if (newerEntry.profileId) setProfileId(newerEntry.profileId);
     setSource(newerEntry);
-    setError("");
+    setDetailsError("");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || newerEntry || unavailableProfile) return;
+    if (submitting.current || newerEntry || unavailableProfile || !privateDraft || detailsOutdated) return;
     const { weeklyTime, ...fields } = draft;
     for (const { key } of textFields) fields[key] = fields[key].trim();
     if (!fields.fullName) {
@@ -151,7 +229,7 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
     }
 
     submitting.current = true;
-    setBusy(true);
+    setPending("save");
     setError("");
     try {
       const recordId = source?.updatedAt ? source.id : (newId.current ??= window.crypto.randomUUID());
@@ -161,6 +239,7 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
         profileId: source?.profileId ?? (profileId || null),
         updatedAt: source?.updatedAt ?? null,
         weeklyMinutes,
+        details: privateDraft.values,
       });
       if (result.ok) {
         onSaved(result.message);
@@ -172,15 +251,16 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
       setError("Não foi possível salvar o cadastro. Tente novamente.");
     } finally {
       submitting.current = false;
-      setBusy(false);
+      setPending(null);
     }
   }
 
   return (
     <section className={styles.editor} aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>{entry ? "Editar cadastro" : "Cadastrar colaborador"}</h3>
-      <form onSubmit={submit}>
-        <fieldset className={styles.editorFields} disabled={busy}>
+      <h3 id={`${id}-title`}>{entry ? (entry.updatedAt ? "Editar cadastro" : "Completar cadastro") : "Cadastrar colaborador"}</h3>
+      <form onSubmit={submit} autoComplete="off">
+        <fieldset className={`${styles.editorFields} ${styles.editorGroup}`} disabled={busy}>
+          <legend>Cadastro na unidade</legend>
           {textFields.map(({ key, label }) => (
             <label key={key} className={key === "fullName" ? `${people.field} ${styles.wide}` : people.field}>
               {label}
@@ -231,6 +311,14 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
             </label>
           )}
         </fieldset>
+        {privateDraft && <EmployeePrivateFields values={privateDraft.values} disabled={busy || detailsOutdated} onChange={updatePrivate} />}
+        {loadingDetails && <p role="status">Carregando dados da ficha…</p>}
+        {detailsError && (
+          <div className={styles.detailsError}>
+            <p className={styles.error} role="alert">{detailsError}</p>
+            <button type="button" className={styles.secondary} disabled={busy} onClick={retryDetails}>Carregar ficha novamente</button>
+          </div>
+        )}
         {unavailableProfile && <p className={styles.error} role="alert">Selecione um perfil disponível ou mantenha o cadastro sem vínculo.</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
         {newerEntry && (
@@ -240,11 +328,16 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
               <summary>Conferir dados atuais</summary>
               <EmployeeFacts entry={newerEntry} unitName={unitName} />
             </details>
-            <button type="button" className={styles.secondary} onClick={keepChanges}>Manter minhas alterações</button>
+            <button type="button" className={styles.secondary} disabled={busy || loadingDetails} onClick={keepChanges}>
+              {pending === "rebase" ? "Carregando versão atual…" : "Manter minhas alterações"}
+            </button>
           </div>
         )}
+        {detailsOutdated && !newerEntry && <p role="status">Atualizando a versão do cadastro…</p>}
         <div className={styles.editorActions}>
-          <button type="submit" className={styles.primary} disabled={busy || Boolean(newerEntry) || unavailableProfile}>{busy ? "Salvando…" : "Salvar cadastro"}</button>
+          <button type="submit" className={styles.primary} disabled={busy || Boolean(newerEntry) || unavailableProfile || !privateDraft || detailsOutdated}>
+            {pending === "save" ? "Salvando…" : "Salvar cadastro"}
+          </button>
           <button type="button" className={styles.secondary} disabled={busy} onClick={onClose}>Cancelar</button>
         </div>
       </form>
@@ -252,18 +345,19 @@ function EmployeeEditor({ entry, latestEntry, availableProfiles, unitName, onSav
   );
 }
 
-export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave, error }: Props) {
+export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave, onLoadDetails, error }: Props) {
   const router = useRouter();
   const id = useId();
   const createButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status>("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [editor, setEditor] = useState<OpenEditor | null>(null);
   const [message, setMessage] = useState("");
   const term = normalize(search);
   const results = entries.filter((entry) =>
     (status === "all" || entry.active === (status === "active")) &&
-    [entry.fullName, entry.registrationNumber, entry.jobTitle, entry.department].some((value) => normalize(value).includes(term)),
+    [entry.fullName, entry.jobTitle, entry.department].some((value) => normalize(value).includes(term)),
   ).sort((first, second) => nameOrder.compare(first.fullName, second.fullName));
   const originalEntry = editor?.entry;
   const latestEntry = originalEntry ? entries.find((entry) =>
@@ -271,7 +365,8 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
   ) : undefined;
 
   function open(entry: EmployeeEntry | null) {
-    setEditor({ entry });
+    const initialDetails = entry?.updatedAt ? loadDetails(onLoadDetails, entry.id) : undefined;
+    setEditor({ entry, initialDetails });
     setMessage("");
   }
 
@@ -299,10 +394,12 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
       {editor && (
         <EmployeeEditor
           entry={editor.entry}
+          initialDetails={editor.initialDetails}
           latestEntry={latestEntry}
           availableProfiles={availableProfiles}
           unitName={unitName}
           onSave={onSave}
+          onLoadDetails={onLoadDetails}
           onClose={close}
           onSaved={saved}
         />
@@ -313,7 +410,7 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
           Buscar colaborador
           <span className={people.searchControl}>
             <Search aria-hidden="true" size={18} />
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nome, matrícula, cargo ou setor" />
+            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nome, cargo ou setor" />
           </span>
         </label>
         <label className={people.field}>
@@ -335,7 +432,10 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
             const employeeQuery = `?colaborador=${encodeURIComponent(entry.profileId ?? "")}`;
             return (
               <li key={entry.id}>
-                <details className={people.person} name={id}>
+                <details className={people.person} name={id} onToggle={(event) => {
+                  const isOpen = event.currentTarget.open;
+                  setExpandedId((current) => isOpen ? entry.id : (current === entry.id ? null : current));
+                }}>
                   <summary className={people.personSummary}>
                     <span className={people.personName}>
                       <strong>{entry.fullName}</strong>
@@ -349,7 +449,7 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
                     {!isRH && (
                       <div className={styles.cardActions}>
                         <button type="button" className={styles.secondary} disabled={Boolean(editor) || Boolean(error)} onClick={() => open(entry)}>
-                          <Pencil aria-hidden="true" size={16} />Editar cadastro
+                          <Pencil aria-hidden="true" size={16} />{entry.updatedAt ? "Editar cadastro" : "Completar cadastro"}
                         </button>
                         {canViewOperations && (
                           <>
@@ -359,6 +459,9 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
                           </>
                         )}
                       </div>
+                    )}
+                    {!isRH && !editor && !error && entry.updatedAt && expandedId === entry.id && (
+                      <EmployeePrivateProfile key={entry.updatedAt} id={entry.id} onLoadDetails={onLoadDetails} />
                     )}
                   </div>
                 </details>

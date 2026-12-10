@@ -5,8 +5,8 @@ import { getAuthClient } from "@/lib/auth/server";
 import type { Database } from "@/lib/auth/database";
 import type { EmployeeEntry, EmployeeFields, EmployeeProfile } from "./types";
 
-const recordFields = "id, profile_id, full_name, job_title, department, registration_number, admission_date, employment_type, supervisor_name, weekly_minutes, active, updated_at";
-type EmployeeRow = Omit<Database["public"]["Tables"]["employee_records"]["Row"], "unit_id" | "created_at" | "created_by" | "updated_by">;
+const recordFields = "id, profile_id, full_name, job_title, department, admission_date, employment_type, supervisor_name, weekly_minutes, active, updated_at";
+type EmployeeRow = Omit<Database["public"]["Tables"]["employee_records"]["Row"], "unit_id" | "created_at" | "created_by" | "updated_by" | "registration_number">;
 
 type Directory = { entries: EmployeeEntry[]; availableProfiles: EmployeeProfile[]; error?: string };
 
@@ -15,7 +15,6 @@ function toFields(row: EmployeeRow): EmployeeFields {
     fullName: row.full_name,
     jobTitle: row.job_title ?? "",
     department: row.department ?? "",
-    registrationNumber: row.registration_number ?? "",
     admissionDate: row.admission_date ?? "",
     employmentType: row.employment_type ?? "",
     supervisorName: row.supervisor_name ?? "",
@@ -71,7 +70,6 @@ export async function getEmployeeDirectory(profile: Profile): Promise<Directory>
       fullName: person.fullName,
       jobTitle: "",
       department: "",
-      registrationNumber: "",
       admissionDate: "",
       employmentType: "",
       supervisorName: "",
