@@ -3,6 +3,10 @@ import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
 import { ModulePage } from "@/features/portal/module-page";
+import { createRequest, decideRequest } from "@/features/requests/actions";
+import { getRequests } from "@/features/requests/data";
+import { LiveRequestScreen } from "@/features/requests/request-screen";
+import { isRequestDate, isRequestIntent } from "@/features/requests/types";
 import { cancelShift, saveShift } from "@/features/shifts/actions";
 import { getShifts } from "@/features/shifts/data";
 import { ShiftScreen } from "@/features/shifts/shift-screen";
@@ -11,12 +15,35 @@ import { getStaffDirectory, requireProfile } from "@/lib/auth/profile";
 
 export default async function PanelModulePage({ params, searchParams }: {
   params: Promise<{ modulo: string }>;
-  searchParams: Promise<{ mes?: string | string[]; colaborador?: string | string[] }>;
+  searchParams: Promise<{
+    mes?: string | string[];
+    colaborador?: string | string[];
+    tipo?: string | string[];
+    data?: string | string[];
+  }>;
 }) {
   const [{ modulo }, query, profile] = await Promise.all([params, searchParams, requireProfile()]);
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "aprovacoes" || module.slug === "minhas-solicitacoes") {
+    const { requests, error } = await getRequests(profile);
+    const isRH = profile.role === "rh";
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <LiveRequestScreen
+          role={profile.role}
+          requests={requests}
+          error={error}
+          intent={isRequestIntent(query.tipo) ? query.tipo : undefined}
+          date={isRequestDate(query.data) ? query.data : undefined}
+          onCreate={isRH ? undefined : createRequest.bind(null, profile.unitId)}
+          onDecide={isRH ? decideRequest.bind(null, profile.unitId) : undefined}
+        />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "ponto" || module.slug === "meu-ponto") {
     const staff = profile.role === "rh"

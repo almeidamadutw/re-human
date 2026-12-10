@@ -51,8 +51,9 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 - Após confirmar, o sistema registra apenas as marcações vinculadas aos colaboradores. Reimportar a mesma pessoa, data e horário não insere outra batida. O RH filtra a unidade por mês e pessoa, e em **Meu ponto** o colaborador vê as próprias batidas originais por dia. O sistema preserva os horários do aparelho sem classificar entrada, intervalo e saída automaticamente.
 - Na demo, **Ponto e jornada** e **Meu ponto** continuam mostrando marcações fictícias, situações e o caminho para solicitar um ajuste.
 - **Banco de horas** e **Meu banco de horas** mostram saldo anterior, créditos, débitos e extrato. O colaborador pode iniciar uma solicitação de compensação.
-- **Minhas solicitações** e **Aprovações** formam um fluxo de demonstração. Envie um pedido como colaborador, alterne para RH na mesma aba e registre uma decisão. O colaborador pode voltar para acompanhar o histórico.
-- Os exemplos e decisões da demo são fictícios e ficam na sessão da aba. As regras do banco de horas e a gravação real das solicitações continuam em preparação.
+- Em **Minhas solicitações**, o colaborador envia pedidos de ajuste de ponto ou compensação de horas e acompanha a decisão. É possível iniciar os pedidos pelo **Meu ponto** e pelo **Meu banco de horas**.
+- Em **Aprovações**, o RH consulta os pedidos da unidade selecionada e pode aprovar ou recusar cada pedido pendente, com observação opcional. O histórico registra o responsável e a data da decisão. Aplique a migração `create_employee_requests` antes de publicar essas telas.
+- A decisão registra o resultado do pedido. A aplicação de ajustes às marcações e o cálculo dos saldos de horas ficam para a implementação desses fluxos. Os exemplos e decisões da demo ficam na sessão da aba.
 
 ## Identidade visual
 

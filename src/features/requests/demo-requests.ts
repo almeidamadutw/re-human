@@ -1,20 +1,8 @@
 import { demoStaff, getDemoProfile } from "@/features/portal/demo";
+import { isDecisionResult, isRequestDate, isRequestIntent, maxRequestTextLength, type DecisionResult, type RequestIntent } from "./types";
 
-export const requestTypes = {
-  "ajuste-ponto": "Ajuste de ponto",
-  compensacao: "Compensação de horas",
-} as const;
-
-export const requestStatuses = {
-  pendente: "Pendente",
-  aprovada: "Aprovada",
-  recusada: "Recusada",
-} as const;
-
-export type RequestIntent = keyof typeof requestTypes;
-export type RequestStatus = keyof typeof requestStatuses;
 export type RequestDecision = {
-  result: Exclude<RequestStatus, "pendente">;
+  result: DecisionResult;
   date: string;
   note: string;
 };
@@ -32,7 +20,6 @@ export type DemoRequest = {
 export const demoEmployee = getDemoProfile("colaborador");
 export const demoReviewer = getDemoProfile("rh");
 export const demoRequestKey = "re-human:demo:solicitacoes:v1";
-export const maxRequestTextLength = 240;
 
 const otherEmployeeId = "demo-employee-2";
 const demoEmployees = new Map(
@@ -64,37 +51,8 @@ const sampleRequests: DemoRequest[] = [
   },
 ];
 
-const dayFormatter = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeZone: "UTC",
-});
-
-const eventFormatter = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "short",
-  timeZone: "America/Sao_Paulo",
-});
-
-export function formatRequestDay(value: string) {
-  return dayFormatter.format(new Date(`${value}T12:00:00Z`));
-}
-
-export function formatRequestEvent(value: string) {
-  return eventFormatter.format(new Date(value));
-}
-
 export function getDemoRequestName(employeeId: string) {
   return demoEmployees.get(employeeId);
-}
-
-export function isRequestIntent(value: unknown): value is RequestIntent {
-  return value === "ajuste-ponto" || value === "compensacao";
-}
-
-export function isRequestDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T12:00:00Z`);
-  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function isEventDate(value: unknown): value is string {
@@ -108,7 +66,7 @@ function isShortText(value: unknown): value is string {
 function isDecision(value: unknown): value is RequestDecision {
   if (!value || typeof value !== "object") return false;
   const decision = value as Partial<RequestDecision>;
-  return (decision.result === "aprovada" || decision.result === "recusada") &&
+  return isDecisionResult(decision.result) &&
     isEventDate(decision.date) && isShortText(decision.note);
 }
 

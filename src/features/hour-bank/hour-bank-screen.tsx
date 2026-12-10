@@ -1,4 +1,5 @@
-import { ClipboardList } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ClipboardList } from "lucide-react";
 import { BalanceSummary } from "./balance-summary";
 import { DemoHourBank } from "./demo-hour-bank";
 import { getDemoLedger } from "./demo-ledger";
@@ -34,6 +35,11 @@ export function HourBankScreen({ role, month, preview }: Props) {
           </div>
         </div>
       </section>
+      {role === "colaborador" && (
+        <Link href="/painel/minhas-solicitacoes?tipo=compensacao" className={styles.action}>
+          Solicitar compensação <ArrowRight size={17} aria-hidden="true" />
+        </Link>
+      )}
     </div>
   );
 }

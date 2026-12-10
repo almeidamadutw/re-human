@@ -1,72 +1,111 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight, ClipboardCheck, ClipboardList } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { moduleHref } from "@/features/dashboard/modules";
 import layout from "@/features/portal/module-page.module.css";
 import {
   demoEmployee,
   demoReviewer,
-  formatRequestDay,
-  formatRequestEvent,
   getDemoRequestName,
-  isRequestDate,
-  isRequestIntent,
   loadDemoRequests,
   makeDemoRequest,
+  saveDemoRequests,
+  type DemoRequest,
+} from "./demo-requests";
+import {
+  formatRequestDay,
+  formatRequestEvent,
+  isRequestDate,
+  isRequestIntent,
   maxRequestTextLength,
   requestStatuses,
   requestTypes,
-  saveDemoRequests,
-  type DemoRequest,
-  type RequestDecision,
+  type CreateRequestInput,
+  type DecideRequestInput,
+  type DecisionResult,
+  type RequestActionResult,
   type RequestIntent,
+  type RequestRecord,
   type RequestStatus,
-} from "./demo-requests";
+} from "./types";
 import styles from "./request-screen.module.css";
 
 type Props = {
   role: "rh" | "colaborador";
-  preview: boolean;
   intent?: RequestIntent;
   date?: string;
 };
 
-type DecisionResult = RequestDecision["result"];
+type RequestDetails = Omit<CreateRequestInput, "id">;
+type ReviewRequest = (input: DecideRequestInput) => RequestActionResult | Promise<RequestActionResult>;
+const requestError = "Não foi possível enviar a solicitação. Tente novamente.";
+const reviewError = "Não foi possível registrar a decisão. Tente novamente.";
 
-function RequestForm({ intent, date, disabled, onSubmit }: Pick<Props, "intent" | "date"> & {
+function RequestForm({ intent, date, disabled, collectDetails = false, onSubmit }: Pick<Props, "intent" | "date"> & {
   disabled: boolean;
-  onSubmit: (request: DemoRequest) => boolean;
+  collectDetails?: boolean;
+  onSubmit: (input: RequestDetails) => RequestActionResult | Promise<RequestActionResult>;
 }) {
   const id = useId();
+  const submitting = useRef(false);
+  const [type, setType] = useState(intent ?? "");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current || disabled) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const type = data.get("type");
+    const requestType = data.get("type");
     const requestDate = data.get("date");
     const reason = String(data.get("reason") ?? "").trim();
-    if (!isRequestIntent(type) || !isRequestDate(requestDate) || !reason || reason.length > maxRequestTextLength) {
+    if (!isRequestIntent(requestType) || !isRequestDate(requestDate) || !reason || reason.length > maxRequestTextLength) {
       setError("Informe o tipo, uma data válida e um motivo de até 240 caracteres.");
       return;
     }
 
+    const minutes = collectDetails && requestType === "compensacao" ? Number(data.get("minutes")) : null;
+    if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) {
+      setError("Informe uma duração de 1 a 1.440 minutos.");
+      return;
+    }
+    const time = collectDetails && requestType === "ajuste-ponto" ? String(data.get("time") ?? "") || null : null;
+
+    submitting.current = true;
+    setBusy(true);
     setError("");
-    if (onSubmit(makeDemoRequest(type, requestDate, reason))) form.reset();
+    try {
+      const result = await onSubmit({ type: requestType, date: requestDate, reason, minutes, time });
+      if (result.ok) {
+        form.reset();
+        setType(intent ?? "");
+      } else {
+        setError(result.message);
+      }
+    } catch {
+      setError(requestError);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
   }
 
   return (
     <section className={layout.panel} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Nova solicitação</h2>
       <form onSubmit={submit} className={styles.form}>
-        <fieldset disabled={disabled} className={styles.fields}>
+        <fieldset disabled={disabled || busy} className={styles.fields}>
           <div className={styles.columns}>
             <div className={styles.field}>
               <label htmlFor={`${id}-type`}>Tipo de solicitação</label>
-              <select id={`${id}-type`} name="type" defaultValue={intent ?? ""} required>
+              <select id={`${id}-type`} name="type" value={type} onChange={(event) => {
+                const value = event.target.value;
+                setType(isRequestIntent(value) ? value : "");
+              }} required>
                 <option value="">Selecione um tipo</option>
                 <option value="ajuste-ponto">{requestTypes["ajuste-ponto"]}</option>
                 <option value="compensacao">{requestTypes.compensacao}</option>
@@ -77,6 +116,18 @@ function RequestForm({ intent, date, disabled, onSubmit }: Pick<Props, "intent" 
               <input id={`${id}-date`} name="date" type="date" defaultValue={isRequestDate(date) ? date : ""} required />
             </div>
           </div>
+          {collectDetails && type === "ajuste-ponto" && (
+            <div className={styles.field}>
+              <label htmlFor={`${id}-time`}>Horário correto <span>(opcional)</span></label>
+              <input id={`${id}-time`} name="time" type="time" />
+            </div>
+          )}
+          {collectDetails && type === "compensacao" && (
+            <div className={styles.field}>
+              <label htmlFor={`${id}-minutes`}>Duração em minutos</label>
+              <input id={`${id}-minutes`} name="minutes" type="number" min={1} max={1440} step={1} required />
+            </div>
+          )}
           <div className={styles.field}>
             <label htmlFor={`${id}-reason`}>Motivo</label>
             <textarea
@@ -89,14 +140,14 @@ function RequestForm({ intent, date, disabled, onSubmit }: Pick<Props, "intent" 
             />
           </div>
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          <button type="submit" className={styles.primary}>Enviar solicitação</button>
+          <button type="submit" className={styles.primary}>{busy ? "Enviando…" : "Enviar solicitação"}</button>
         </fieldset>
       </form>
     </section>
   );
 }
 
-function RequestHistory({ request }: { request: DemoRequest }) {
+function RequestHistory({ request }: { request: RequestRecord }) {
   const { decision } = request;
   return (
     <details className={styles.history}>
@@ -108,7 +159,7 @@ function RequestHistory({ request }: { request: DemoRequest }) {
         </li>
         {decision && (
           <li>
-            <strong>{requestStatuses[decision.result]} por {demoReviewer.fullName}</strong>
+            <strong>{requestStatuses[decision.result]} por {decision.reviewerName}</strong>
             <time dateTime={decision.date}>{formatRequestEvent(decision.date)}</time>
             {decision.note && <p>{decision.note}</p>}
           </li>
@@ -120,13 +171,16 @@ function RequestHistory({ request }: { request: DemoRequest }) {
 
 function ReviewActions({ requestId, onReview }: {
   requestId: string;
-  onReview: (requestId: string, result: DecisionResult, note: string) => boolean;
+  onReview: ReviewRequest;
 }) {
   const noteId = useId();
   const approveButton = useRef<HTMLButtonElement>(null);
   const refuseButton = useRef<HTMLButtonElement>(null);
   const noteField = useRef<HTMLTextAreaElement>(null);
+  const submitting = useRef(false);
   const [pendingResult, setPendingResult] = useState<DecisionResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (pendingResult) noteField.current?.focus();
@@ -135,33 +189,52 @@ function ReviewActions({ requestId, onReview }: {
   function dismiss() {
     const trigger = pendingResult === "aprovada" ? approveButton : refuseButton;
     setPendingResult(null);
+    setError("");
     trigger.current?.focus();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function choose(result: DecisionResult) {
+    setError("");
+    setPendingResult(result);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!pendingResult) return;
+    if (!pendingResult || submitting.current) return;
     const note = String(new FormData(event.currentTarget).get("note") ?? "").trim();
-    if (onReview(requestId, pendingResult, note)) setPendingResult(null);
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await onReview({ id: requestId, result: pendingResult, note });
+      if (result.ok) setPendingResult(null);
+      else setError(result.message);
+    } catch {
+      setError(reviewError);
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+    }
   }
 
   return (
     <>
       <div className={styles.actions}>
-        <button ref={approveButton} type="button" className={styles.primary} onClick={() => setPendingResult("aprovada")}>Aprovar</button>
-        <button ref={refuseButton} type="button" className={styles.secondary} onClick={() => setPendingResult("recusada")}>Recusar</button>
+        <button ref={approveButton} type="button" className={styles.primary} disabled={busy} onClick={() => choose("aprovada")}>Aprovar</button>
+        <button ref={refuseButton} type="button" className={styles.secondary} disabled={busy} onClick={() => choose("recusada")}>Recusar</button>
       </div>
       {pendingResult && (
         <form onSubmit={submit} className={styles.confirm} key={pendingResult}>
           <div className={styles.field}>
             <label htmlFor={noteId}>Observação <span>(opcional)</span></label>
-            <textarea ref={noteField} id={noteId} name="note" rows={2} maxLength={maxRequestTextLength} />
+            <textarea ref={noteField} id={noteId} name="note" rows={2} maxLength={maxRequestTextLength} disabled={busy} />
           </div>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
           <div className={styles.actions}>
-            <button type="submit" className={pendingResult === "aprovada" ? styles.primary : styles.danger}>
-              {pendingResult === "aprovada" ? "Confirmar aprovação" : "Confirmar recusa"}
+            <button type="submit" disabled={busy} className={pendingResult === "aprovada" ? styles.primary : styles.danger}>
+              {busy ? "Registrando…" : pendingResult === "aprovada" ? "Confirmar aprovação" : "Confirmar recusa"}
             </button>
-            <button type="button" className={styles.secondary} onClick={dismiss}>Voltar</button>
+            <button type="button" className={styles.secondary} disabled={busy} onClick={dismiss}>Voltar</button>
           </div>
         </form>
       )}
@@ -169,42 +242,127 @@ function ReviewActions({ requestId, onReview }: {
   );
 }
 
-function DemoRequests({ role, intent, date }: Omit<Props, "preview">) {
+function formatDuration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  if (!hours) return `${remainder} min`;
+  return remainder ? `${hours} h ${remainder} min` : `${hours} h`;
+}
+
+function RequestList({ role, requests, error, onReview }: {
+  role: Props["role"];
+  requests?: RequestRecord[];
+  error?: string;
+  onReview?: ReviewRequest;
+}) {
   const id = useId();
   const isRH = role === "rh";
-  const [storage, setStorage] = useState<ReturnType<typeof loadDemoRequests> | null>(null);
   const [filter, setFilter] = useState<RequestStatus | "todas">("todas");
+  const visibleRequests = requests?.filter((request) =>
+    !isRH || filter === "todas" || (request.decision?.result ?? "pendente") === filter,
+  ) ?? [];
+
+  return (
+    <section className={layout.panel} aria-labelledby={`${id}-title`}>
+      <div className={styles.listHeader}>
+        <h2 id={`${id}-title`}>{isRH ? "Solicitações da equipe" : "Seus pedidos"}</h2>
+        {isRH && (
+          <div className={styles.field}>
+            <label htmlFor={`${id}-status`}>Situação</label>
+            <select id={`${id}-status`} value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
+              <option value="todas">Todas</option>
+              <option value="pendente">Pendentes</option>
+              <option value="aprovada">Aprovadas</option>
+              <option value="recusada">Recusadas</option>
+            </select>
+          </div>
+        )}
+      </div>
+      {error && <p role="alert" className={styles.storageError}>{error}</p>}
+      {!error && !requests && <p className={styles.empty}>Carregando solicitações…</p>}
+      {!error && requests && visibleRequests.length === 0 && (
+        <p className={styles.empty}>{isRH && filter !== "todas" ? "Nenhuma solicitação nesta situação." : "Nenhuma solicitação cadastrada."}</p>
+      )}
+      {visibleRequests.length > 0 && (
+        <ul className={styles.list} role="list">
+          {visibleRequests.map((request) => {
+            const status = request.decision?.result ?? "pendente";
+            return (
+              <li key={request.id} className={styles.card}>
+                <article aria-label={`${requestTypes[request.type]}, ${formatRequestDay(request.date)}`}>
+                  <header className={styles.cardHeader}>
+                    <div>
+                      <h3>{requestTypes[request.type]}</h3>
+                      <p>
+                        {isRH && <>{request.employeeName} <span aria-hidden="true">·</span> </>}
+                        <time dateTime={request.date}>{formatRequestDay(request.date)}</time>
+                      </p>
+                    </div>
+                    <span className={styles.badge} data-status={status}>{requestStatuses[status]}</span>
+                  </header>
+                  {request.time && <p className={styles.detail}>Horário solicitado às {request.time.slice(0, 5)}</p>}
+                  {request.minutes !== null && <p className={styles.detail}>Duração solicitada de {formatDuration(request.minutes)}</p>}
+                  <p className={styles.reason}>{request.reason}</p>
+                  {isRH && status === "pendente" && onReview && <ReviewActions requestId={request.id} onReview={onReview} />}
+                  <RequestHistory request={request} />
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function toDemoRecord(request: DemoRequest): RequestRecord {
+  return {
+    ...request,
+    employeeName: getDemoRequestName(request.employeeId) ?? "Colaborador",
+    minutes: null,
+    time: null,
+    decision: request.decision ? { ...request.decision, reviewerName: demoReviewer.fullName } : undefined,
+  };
+}
+
+export function DemoRequestScreen({ role, intent, date }: Props) {
+  const isRH = role === "rh";
+  const [storage, setStorage] = useState<ReturnType<typeof loadDemoRequests> | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => setStorage(loadDemoRequests()), []);
 
-  const visibleRequests = (storage?.requests ?? [])
+  const requests = storage?.requests
     .filter((request) => isRH || request.employeeId === demoEmployee.id)
-    .filter((request) => !isRH || filter === "todas" || (request.decision?.result ?? "pendente") === filter);
+    .map(toDemoRecord);
 
-  function persist(requests: DemoRequest[], success: string) {
-    if (!storage?.writable) return false;
+  function persist(requests: DemoRequest[], success: string): RequestActionResult {
+    const error = { ok: false, message: "Não foi possível gravar os dados da demonstração." };
+    if (!storage?.writable) return error;
     if (!saveDemoRequests(requests)) {
       setStorage({ ...storage, writable: false });
       setMessage("");
-      return false;
+      return error;
     }
     setStorage({ requests, writable: true });
     setMessage(success);
-    return true;
+    return { ok: true, message: success };
   }
 
-  function create(request: DemoRequest) {
-    if (isRH || !storage) return false;
+  function create({ type, date, reason }: RequestDetails): RequestActionResult {
+    if (isRH || !storage) return { ok: false, message: requestError };
+    const request = makeDemoRequest(type, date, reason);
     return persist([request, ...storage.requests], "Solicitação fictícia enviada para análise.");
   }
 
-  function review(requestId: string, result: DecisionResult, note: string) {
-    if (!isRH || !storage || note.length > maxRequestTextLength) return false;
-    if (!storage.requests.some((request) => request.id === requestId && !request.decision)) return false;
+  function review({ id, result, note }: DecideRequestInput): RequestActionResult {
+    if (!isRH || !storage || note.length > maxRequestTextLength ||
+      !storage.requests.some((request) => request.id === id && !request.decision)) {
+      return { ok: false, message: reviewError };
+    }
 
     const decision = { result, date: new Date().toISOString(), note };
-    const requests = storage.requests.map((request) => request.id === requestId ? { ...request, decision } : request);
+    const requests = storage.requests.map((request) => request.id === id ? { ...request, decision } : request);
     return persist(requests, `Solicitação ${result} na demonstração.`);
   }
 
@@ -225,70 +383,68 @@ function DemoRequests({ role, intent, date }: Omit<Props, "preview">) {
       )}
       {!isRH && <RequestForm key={`${intent ?? ""}:${date ?? ""}`} intent={intent} date={date} disabled={!storage?.writable} onSubmit={create} />}
       <div role="status" className={styles.feedback}>{message && <p>{message}</p>}</div>
-      <section className={layout.panel} aria-labelledby={`${id}-title`}>
-        <div className={styles.listHeader}>
-          <h2 id={`${id}-title`}>{isRH ? "Solicitações da equipe" : "Seus pedidos"}</h2>
-          {isRH && (
-            <div className={styles.field}>
-              <label htmlFor={`${id}-status`}>Situação</label>
-              <select id={`${id}-status`} value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
-                <option value="todas">Todas</option>
-                <option value="pendente">Pendentes</option>
-                <option value="aprovada">Aprovadas</option>
-                <option value="recusada">Recusadas</option>
-              </select>
-            </div>
-          )}
-        </div>
-        {!storage && <p className={styles.empty}>Carregando solicitações…</p>}
-        {storage && visibleRequests.length === 0 && (
-          <p className={styles.empty}>{isRH && filter !== "todas" ? "Nenhuma solicitação nesta situação." : "Nenhuma solicitação cadastrada."}</p>
-        )}
-        {visibleRequests.length > 0 && (
-          <ul className={styles.list} role="list">
-            {visibleRequests.map((request) => {
-              const status = request.decision?.result ?? "pendente";
-              return (
-                <li key={request.id} className={styles.card}>
-                  <article aria-label={`${requestTypes[request.type]}, ${formatRequestDay(request.date)}`}>
-                    <header className={styles.cardHeader}>
-                      <div>
-                        <h3>{requestTypes[request.type]}</h3>
-                        <p>{isRH && <>{getDemoRequestName(request.employeeId)} <span aria-hidden="true">·</span> </>}
-                          <time dateTime={request.date}>{formatRequestDay(request.date)}</time>
-                        </p>
-                      </div>
-                      <span className={styles.badge} data-status={status}>{requestStatuses[status]}</span>
-                    </header>
-                    <p className={styles.reason}>{request.reason}</p>
-                    {isRH && status === "pendente" && storage?.writable && <ReviewActions requestId={request.id} onReview={review} />}
-                    <RequestHistory request={request} />
-                  </article>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      <RequestList role={role} requests={requests} onReview={storage?.writable ? review : undefined} />
     </>
   );
 }
 
-export function RequestScreen({ role, preview, intent, date }: Props) {
-  if (preview) return <DemoRequests key={role} role={role} intent={intent} date={date} />;
+type LiveProps = Props & {
+  requests: RequestRecord[];
+  error?: string;
+  onCreate?: (input: CreateRequestInput) => Promise<RequestActionResult>;
+  onDecide?: (input: DecideRequestInput) => Promise<RequestActionResult>;
+};
 
-  const isRH = role === "rh";
+export function LiveRequestScreen({ role, intent, date, requests, error, onCreate, onDecide }: LiveProps) {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const requestIds = useRef(new Map<string, string>());
+
+  function showSuccess(message: string) {
+    setMessage(message);
+    router.refresh();
+  }
+
+  async function create(input: RequestDetails): Promise<RequestActionResult> {
+    if (!onCreate) return { ok: false, message: requestError };
+    const key = JSON.stringify(input);
+    const id = requestIds.current.get(key) ?? window.crypto.randomUUID();
+    requestIds.current.set(key, id);
+    setMessage("");
+    const result = await onCreate({ ...input, id });
+    if (result.ok) {
+      requestIds.current.delete(key);
+      showSuccess(result.message);
+    }
+    return result;
+  }
+
+  async function review(input: DecideRequestInput): Promise<RequestActionResult> {
+    if (!onDecide) return { ok: false, message: reviewError };
+    setMessage("");
+    const result = await onDecide(input);
+    if (result.ok) showSuccess(result.message);
+    else if (result.refresh) {
+      setMessage(result.message);
+      router.refresh();
+    }
+    return result;
+  }
+
   return (
-    <section className={layout.panel} aria-labelledby="request-availability">
-      <div className={layout.emblem}>
-        {isRH ? <ClipboardCheck size={23} aria-hidden="true" /> : <ClipboardList size={23} aria-hidden="true" />}
-      </div>
-      <h2 id="request-availability">{isRH ? "Aprovações em preparação" : "Solicitações em preparação"}</h2>
-      <p>
-        {isRH
-          ? "A análise e o histórico dos pedidos de ajuste de ponto e de compensação de horas ainda não estão disponíveis nesta área."
-          : "O envio e o acompanhamento dos pedidos de ajuste de ponto e de compensação de horas ainda não estão disponíveis nesta área."}
-      </p>
-    </section>
+    <>
+      {role === "colaborador" && (
+        <RequestForm
+          key={`${intent ?? ""}:${date ?? ""}`}
+          intent={intent}
+          date={date}
+          disabled={Boolean(error) || !onCreate}
+          collectDetails
+          onSubmit={create}
+        />
+      )}
+      <div role="status" className={styles.feedback}>{message && <p>{message}</p>}</div>
+      <RequestList role={role} requests={requests} error={error} onReview={onDecide && !error ? review : undefined} />
+    </>
   );
 }

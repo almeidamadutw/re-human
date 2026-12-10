@@ -1,4 +1,6 @@
 export type Role = "rh" | "colaborador";
+export type EmployeeRequestType = "ajuste-ponto" | "compensacao";
+export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
 
 type ProfileRow = {
   id: string;
@@ -40,6 +42,24 @@ type AttendancePunchRow = {
 
 type AttendancePunchInput = Pick<AttendancePunchRow, "employee_id" | "punch_date" | "punch_time">;
 
+type EmployeeRequestRow = {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  unit_id: string;
+  request_type: EmployeeRequestType;
+  request_date: string;
+  reason: string;
+  requested_minutes: number | null;
+  requested_time: string | null;
+  status: EmployeeRequestStatus;
+  created_at: string;
+  decided_at: string | null;
+  decided_by: string | null;
+  decided_by_name: string | null;
+  decision_note: string | null;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -75,12 +95,39 @@ export type Database = {
         Update: Record<string, never>;
         Relationships: [];
       };
+      employee_requests: {
+        Row: EmployeeRequestRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
       process_attendance_punch_import: {
         Args: { request_unit_id: string; request_punches: AttendancePunchInput[]; commit_import: boolean };
         Returns: number;
+      };
+      create_employee_request: {
+        Args: {
+          request_id: string;
+          request_unit_id: string;
+          request_type: EmployeeRequestType;
+          request_date: string;
+          request_reason: string;
+          request_minutes?: number;
+          request_time?: string;
+        };
+        Returns: boolean;
+      };
+      decide_employee_request: {
+        Args: {
+          request_id: string;
+          request_unit_id: string;
+          decision_status: Exclude<EmployeeRequestStatus, "pendente">;
+          decision_note: string;
+        };
+        Returns: boolean;
       };
     };
     Enums: Record<string, never>;

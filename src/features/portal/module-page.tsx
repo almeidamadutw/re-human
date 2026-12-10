@@ -5,7 +5,8 @@ import { AttendanceScreen } from "@/features/attendance/attendance-screen";
 import type { DashboardModule } from "@/features/dashboard/modules";
 import { UnitSelector } from "@/features/dashboard/unit-selector";
 import { HourBankScreen } from "@/features/hour-bank/hour-bank-screen";
-import { RequestScreen } from "@/features/requests/request-screen";
+import { DemoRequestScreen } from "@/features/requests/request-screen";
+import { isRequestDate, isRequestIntent } from "@/features/requests/types";
 import { getShiftPeriod } from "@/features/shifts/validation";
 import { hubUrl } from "@/lib/auth/hub-config";
 import { HubLink } from "@/features/dashboard/hub-links";
@@ -39,9 +40,9 @@ function ModuleContent({ module, profile, staff, preview = false, query }: Omit<
       return <HourBankScreen role={role} month={getShiftPeriod(query?.mes).month} preview={preview} />;
     case "aprovacoes":
     case "minhas-solicitacoes": {
-      const intent = query?.tipo === "ajuste-ponto" || query?.tipo === "compensacao" ? query.tipo : undefined;
-      const date = typeof query?.data === "string" ? query.data : undefined;
-      return <RequestScreen role={role} preview={preview} intent={intent} date={date} />;
+      const intent = isRequestIntent(query?.tipo) ? query.tipo : undefined;
+      const date = isRequestDate(query?.data) ? query.data : undefined;
+      return preview && <DemoRequestScreen key={role} role={role} intent={intent} date={date} />;
     }
     default:
       return (

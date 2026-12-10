@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarDays, Clock3 } from "lucide-react";
 import type { StaffMember } from "@/lib/auth/profile";
 import { AttendanceFilters } from "./attendance-filters";
@@ -46,6 +47,11 @@ export function ImportedAttendanceScreen({ month, unitId, punches, error, staff,
       <section className={styles.panel} aria-labelledby="attendance-filters-title">
         <header className={styles.panelHeading}>
           <h2 id="attendance-filters-title">Espelho de ponto</h2>
+          {!staff && (
+            <Link href="/painel/minhas-solicitacoes?tipo=ajuste-ponto" className={styles.request}>
+              Solicitar ajuste de ponto
+            </Link>
+          )}
         </header>
         <AttendanceFilters month={month} staff={staff} selectedEmployeeId={selectedEmployeeId} />
       </section>
@@ -83,6 +89,16 @@ export function ImportedAttendanceScreen({ month, unitId, punches, error, staff,
                     <li key={time}><time dateTime={time}>{time.endsWith(":00") && time.length === 8 ? time.slice(0, 5) : time}</time></li>
                   ))}
                 </ul>
+                {!staff && (
+                  <Link
+                    href={`/painel/minhas-solicitacoes?tipo=ajuste-ponto&data=${date}`}
+                    className={styles.request}
+                    aria-label={`Solicitar ajuste de ponto para ${dayFormat.format(calendarDate(date))}`}
+                    prefetch={false}
+                  >
+                    Solicitar ajuste
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
