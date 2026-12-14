@@ -17,6 +17,9 @@ import { cancelShift, saveShift } from "@/features/shifts/actions";
 import { getShifts } from "@/features/shifts/data";
 import { ShiftScreen } from "@/features/shifts/shift-screen";
 import { getShiftPeriod } from "@/features/shifts/validation";
+import { createVacation, updateVacation } from "@/features/vacations/actions";
+import { getVacations } from "@/features/vacations/data";
+import { VacationScreen } from "@/features/vacations/vacation-screen";
 import { getStaffDirectory, requireProfile } from "@/lib/auth/profile";
 
 export default async function PanelModulePage({ params, searchParams }: {
@@ -54,6 +57,20 @@ export default async function PanelModulePage({ params, searchParams }: {
     return (
       <ModulePage module={module} profile={profile} staff={[]}>
         <SelfProfile profile={profile} employee={employee} loadError={loadError} />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "ferias" || module.slug === "minhas-ferias") {
+    const vacations = await getVacations(profile);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <VacationScreen
+          role={profile.role}
+          {...vacations}
+          onCreate={createVacation.bind(null, profile.unitId)}
+          onUpdate={updateVacation.bind(null, profile.unitId)}
+        />
       </ModulePage>
     );
   }

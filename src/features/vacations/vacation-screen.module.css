@@ -1,0 +1,29 @@
+.dateFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.8rem;
+}
+
+.dayCount {
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.filters > div {
+  flex: 1 1 9rem;
+  max-width: 13rem;
+}
+
+.badge[data-status="cancelada"] {
+  background: #e9eeec;
+  color: #3d5149;
+}

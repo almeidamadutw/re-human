@@ -35,7 +35,7 @@ O Hub encaminha o vínculo autorizado para `/api/hub/start` e retorna a `/api/hu
 
 ## Escopo da primeira versão
 
-A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e documentos continuam como etapas futuras.
+A tela inicial usa a mesma navegação de cards em ambos os perfis. Documentos continuam como etapa futura.
 
 ## Colaboradores e escalas
 
@@ -55,6 +55,12 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Férias e do
 - Depois de salvar a ficha principal, o RH abre **Dados da empresa** em **Colaboradores**. A seção reúne o vínculo, a remuneração base e sua periodicidade, o vale-transporte mensal e os benefícios. O valor mensal de cada benefício é opcional.
 - O RH registra comissões manualmente por competência e pode indicar a meta ou referência. Lançamentos cancelados permanecem no histórico e ficam fora do total do mês.
 - Cada colaborador consulta seus valores em **Meus dados → Dados da empresa**. Aplique a migração `employee_company_compensation` antes de publicar essas telas.
+
+## Férias
+
+- Em **Minhas férias**, o colaborador com ficha vinculada pode solicitar um período, acompanhar o histórico e cancelar pedidos pendentes.
+- Em **Férias**, o RH pode registrar períodos para fichas da unidade, aprovar ou recusar solicitações e cancelar períodos. A tela permite filtrar por mês e situação.
+- Aplique a migração `employee_vacations` antes de publicar essas telas.
 
 ## Ponto, banco de horas e solicitações
 

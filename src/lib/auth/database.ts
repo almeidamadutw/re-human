@@ -3,6 +3,7 @@ export type EmployeeRequestType = "ajuste-ponto" | "compensacao";
 export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
 export type PointAdjustmentOperation = "adicionar" | "substituir" | "remover";
 export type CompanySalaryPeriod = "mensal" | "quinzenal" | "semanal" | "diaria" | "hora";
+export type EmployeeVacationStatus = "pendente" | "aprovada" | "recusada" | "cancelada";
 
 type ProfileRow = {
   id: string;
@@ -96,6 +97,26 @@ type EmployeeRecordRow = {
   updated_by: string;
 };
 
+type EmployeeVacationRow = {
+  id: string;
+  employee_id: string;
+  start_date: string;
+  end_date: string;
+  status: EmployeeVacationStatus;
+  note: string | null;
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  decided_at: string | null;
+  decided_by: string | null;
+  decided_by_name: string | null;
+  decision_note: string | null;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancelled_by_name: string | null;
+  cancellation_note: string | null;
+};
+
 type CompanyBenefit = { name: string; amountCents: number | null };
 type CompanySettingsData = {
   salaryCents: number | null;
@@ -158,6 +179,18 @@ export type Database = {
         Insert: never;
         Update: never;
         Relationships: [];
+      };
+      employee_vacations: {
+        Row: EmployeeVacationRow;
+        Insert: never;
+        Update: never;
+        Relationships: [{
+          foreignKeyName: "employee_vacations_employee_id_fkey";
+          columns: ["employee_id"];
+          isOneToOne: false;
+          referencedRelation: "employee_records";
+          referencedColumns: ["id"];
+        }];
       };
     };
     Views: Record<string, never>;
@@ -278,6 +311,27 @@ export type Database = {
           request_unit_id: string;
           request_competence: string;
           expected_updated_at: string;
+        };
+        Returns: boolean;
+      };
+      create_employee_vacation: {
+        Args: {
+          request_id: string;
+          record_id: string;
+          request_unit_id: string;
+          starts_on: string;
+          ends_on: string;
+          request_note?: string;
+        };
+        Returns: boolean;
+      };
+      update_employee_vacation: {
+        Args: {
+          request_id: string;
+          request_unit_id: string;
+          new_status: Exclude<EmployeeVacationStatus, "pendente">;
+          expected_status: "pendente" | "aprovada";
+          request_note?: string;
         };
         Returns: boolean;
       };
