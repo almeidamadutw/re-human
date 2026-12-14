@@ -57,8 +57,8 @@ const modulesByRole = {
     { slug: "banco-de-horas", title: "Banco de horas", description: "Consulte saldos e compensações.", icon: Hourglass, tone: "lime" },
     { slug: "ocorrencias", title: "Ocorrências", description: "Analise faltas, atrasos e justificativas.", icon: TriangleAlert, tone: "lime" },
     { slug: "documentos", title: "Documentos", description: "Gerencie arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
-    { slug: "curriculos-e-vagas", title: "Currículos e vagas", description: "Acompanhe a seleção e as vagas.", icon: BriefcaseBusiness, tone: "emerald" },
-    { slug: "relatorios", title: "Relatórios", description: "Consulte informações da equipe.", icon: FileChartColumn, tone: "mint" },
+    { slug: "curriculos-e-vagas", title: "Currículos e vagas", description: "Publique vagas e acompanhe as candidaturas da unidade.", icon: BriefcaseBusiness, tone: "emerald" },
+    { slug: "relatorios", title: "Relatórios", description: "Consulte e exporte o relatório mensal da equipe.", icon: FileChartColumn, tone: "mint" },
   ],
   colaborador: [
     { slug: "minha-escala", title: "Minha escala", description: "Consulte seus turnos e intervalos no calendário.", icon: CalendarRange, tone: "forest" },
@@ -69,7 +69,7 @@ const modulesByRole = {
     { slug: "meu-banco-de-horas", title: "Meu banco de horas", description: "Veja seu saldo e suas compensações.", icon: CalendarSync, tone: "lime" },
     { slug: "meus-documentos", title: "Meus documentos", description: "Consulte seus arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
     { slug: "meus-dados", title: "Meus dados", description: "Consulte seus dados e informações de trabalho.", icon: UserRound, tone: "mint" },
-    { slug: "vagas", title: "Vagas internas", description: "Consulte as oportunidades divulgadas na clínica.", icon: BriefcaseBusiness, tone: "emerald" },
+    { slug: "vagas", title: "Vagas internas", description: "Candidate-se às vagas da unidade e acompanhe sua candidatura.", icon: BriefcaseBusiness, tone: "emerald" },
   ],
 } satisfies Record<Role, readonly DashboardModule[]>;
 

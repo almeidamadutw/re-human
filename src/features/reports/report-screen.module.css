@@ -1,0 +1,27 @@
+.filters, .heading { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.filters { margin-top: 1rem; }
+.filters label { flex: 1 1 11rem; min-width: 0; display: grid; gap: .35rem; color: var(--navy); font-weight: 700; font-size: .86rem; }
+.filters :is(input, select) { width: 100%; min-height: 2.65rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: .55rem; background: white; color: var(--navy); font: inherit; }
+.apply, .export { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.65rem; padding: .55rem .8rem; border-radius: .65rem; font: inherit; font-weight: 750; cursor: pointer; }
+.apply { border: 1px solid var(--accent); background: var(--accent); color: white; }
+.export { border: 1px solid var(--line); background: white; color: var(--accent); }
+.heading { justify-content: space-between; align-items: center; }
+.heading p { margin-top: .3rem; text-transform: capitalize; }
+.filters + .error { color: #9f2424; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: .55rem; margin: 1rem 0; }
+.summary > div { padding: .7rem .8rem; border-radius: .7rem; background: var(--brand-tint); }
+.summary dt { color: var(--muted); font-size: .82rem; }
+.summary dd { margin: .2rem 0 0; color: var(--navy); font-size: 1.25rem; font-weight: 800; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .65rem; }
+.table { width: 100%; min-width: 67rem; border-spacing: 0; font-size: .84rem; }
+.table :is(th, td) { border-bottom: 1px solid var(--line); padding: .65rem .7rem; text-align: right; }
+.table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table th:first-child { position: sticky; left: 0; min-width: 8.5rem; max-width: 12rem; overflow-wrap: anywhere; text-align: left; }
+.table tbody th { background: white; }
+.table thead th, .table tfoot :is(th, td) { background: var(--brand-tint); color: var(--navy); font-weight: 800; }
+.table tfoot :is(th, td) { border-bottom: 0; }
+.note { font-size: .84rem; }
+
+@media (max-width: 30rem) {
+  .apply { width: 100%; }
+}

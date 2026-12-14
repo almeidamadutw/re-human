@@ -7,6 +7,8 @@ export type EmployeeVacationStatus = "pendente" | "aprovada" | "recusada" | "can
 export type EmployeeOccurrenceType = "falta" | "atraso" | "saida_antecipada" | "outro";
 export type EmployeeOccurrenceStatus = "aguardando_justificativa" | "em_analise" | "justificada" | "nao_justificada" | "cancelada";
 export type EmployeeDocumentCategory = "contrato" | "termo" | "holerite" | "comprovante" | "outro";
+export type RecruitmentVacancyStatus = "aberto" | "encerrado";
+export type RecruitmentApplicationStatus = "recebida" | "em_analise" | "entrevista" | "aprovada" | "recusada";
 
 type ProfileRow = {
   id: string;
@@ -162,6 +164,47 @@ type EmployeeDocumentRow = {
   available_at: string | null;
 };
 
+type RecruitmentVacancyRow = {
+  id: string;
+  unit_id: string;
+  title: string;
+  description: string;
+  status: RecruitmentVacancyStatus;
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  updated_at: string;
+  updated_by: string;
+  updated_by_name: string;
+  closed_at: string | null;
+};
+
+type RecruitmentApplicationRow = {
+  id: string;
+  unit_id: string;
+  vacancy_id: string;
+  employee_id: string | null;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  note: string | null;
+  status: RecruitmentApplicationStatus;
+  cv_object_name: string | null;
+  cv_file_name: string | null;
+  cv_mime_type: string | null;
+  cv_size_bytes: number | null;
+  cv_available_at: string | null;
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  updated_at: string;
+  updated_by: string;
+  updated_by_name: string;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  reviewed_by_name: string | null;
+};
+
 type CompanyBenefit = { name: string; amountCents: number | null };
 type CompanySettingsData = {
   salaryCents: number | null;
@@ -260,6 +303,33 @@ export type Database = {
           referencedRelation: "employee_records";
           referencedColumns: ["id"];
         }];
+      };
+      recruitment_vacancies: {
+        Row: RecruitmentVacancyRow;
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      recruitment_applications: {
+        Row: RecruitmentApplicationRow;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "recruitment_applications_vacancy_id_fkey";
+            columns: ["vacancy_id", "unit_id"];
+            isOneToOne: false;
+            referencedRelation: "recruitment_vacancies";
+            referencedColumns: ["id", "unit_id"];
+          },
+          {
+            foreignKeyName: "recruitment_applications_employee_id_fkey";
+            columns: ["employee_id"];
+            isOneToOne: false;
+            referencedRelation: "employee_records";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: Record<string, never>;
@@ -441,6 +511,62 @@ export type Database = {
       };
       finalize_employee_document: {
         Args: { document_id: string; request_unit_id: string };
+        Returns: boolean;
+      };
+      create_recruitment_vacancy: {
+        Args: { vacancy_id: string; request_unit_id: string; vacancy_title: string; vacancy_description: string };
+        Returns: boolean;
+      };
+      update_recruitment_vacancy: {
+        Args: {
+          vacancy_id: string;
+          request_unit_id: string;
+          vacancy_title: string;
+          vacancy_description: string;
+          expected_updated_at: string;
+        };
+        Returns: boolean;
+      };
+      set_recruitment_vacancy_status: {
+        Args: {
+          vacancy_id: string;
+          request_unit_id: string;
+          new_status: RecruitmentVacancyStatus;
+          expected_updated_at: string;
+        };
+        Returns: boolean;
+      };
+      create_recruitment_application: {
+        Args: {
+          application_id: string;
+          request_vacancy_id: string;
+          request_unit_id: string;
+          candidate_name?: string;
+          candidate_email?: string;
+          candidate_phone?: string;
+          candidate_note?: string;
+          file_name?: string;
+          mime_type?: string;
+          size_bytes?: number;
+        };
+        Returns: boolean;
+      };
+      prepare_recruitment_cv: {
+        Args: { application_id: string; request_unit_id: string; file_name: string; mime_type: string; size_bytes: number };
+        Returns: boolean;
+      };
+      finalize_recruitment_cv: {
+        Args: { application_id: string; request_unit_id: string; expected_object_name?: string };
+        Returns: boolean;
+      };
+      update_recruitment_application: {
+        Args: {
+          application_id: string;
+          request_unit_id: string;
+          new_status: RecruitmentApplicationStatus;
+          expected_status: RecruitmentApplicationStatus;
+          expected_updated_at: string;
+        };
         Returns: boolean;
       };
     };

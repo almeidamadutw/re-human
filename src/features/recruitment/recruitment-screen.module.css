@@ -1,0 +1,76 @@
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.8rem;
+}
+
+.actions,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.55rem;
+}
+
+.filters { margin-top: 0.9rem; }
+
+.filters > div {
+  flex: 1 1 10rem;
+  max-width: 14rem;
+}
+
+.description {
+  margin: 0.65rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.detail,
+.fileHelp {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.detail { margin: 0.4rem 0 0; }
+
+.fileInput::file-selector-button {
+  margin-inline-end: 0.7rem;
+  padding: 0.32rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.badge[data-status="aberto"] {
+  background: #e1f3e5;
+  color: #235c43;
+}
+
+.badge[data-status="encerrado"] {
+  background: #e9eeec;
+  color: #3d5149;
+}
+
+.badge[data-status="em_analise"],
+.badge[data-status="entrevista"] {
+  background: #e6eef5;
+  color: #284e66;
+}
+
+.closedJobs > summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 800;
+  cursor: pointer;
+}

@@ -71,6 +71,16 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis.
 
 Em **Documentos**, o RH seleciona uma ficha da unidade e envia um PDF, JPG ou PNG de até 10 MiB. Em **Meus documentos**, cada colaborador pode baixar os arquivos disponíveis na própria ficha. A migração `employee_documents` configura o armazenamento privado e as permissões.
 
+## Recrutamento
+
+Em **Currículos e vagas**, o RH publica e edita oportunidades da unidade, encerra ou reabre inscrições, registra candidatos externos e atualiza a etapa de cada candidatura. Em **Vagas internas**, o colaborador consulta as vagas abertas, candidata-se e acompanha suas próprias candidaturas, inclusive depois do encerramento da vaga. O currículo em PDF é opcional e fica em armazenamento privado.
+
+Se o envio falhar, a candidatura permite retomar o anexo. Se o Storage tiver recebido um objeto incompatível com o tamanho ou tipo informado, a nova tentativa usa outro caminho. O objeto inválido fica privado e pode exigir limpeza administrativa.
+
+## Relatórios
+
+Em **Relatórios**, o RH escolhe a unidade, o mês e, se quiser, um colaborador. A tela reúne ponto, banco de horas, férias e ocorrências. O CSV exporta os dados do período com o filtro selecionado.
+
 ## Ponto, banco de horas e solicitações
 
 - Em **Ponto e jornada**, o RH importa o arquivo Excel `.xlsx` original do aparelho. O navegador lê a aba **Registros** sem enviar o arquivo. Na conferência, o RH vincula os códigos da planilha às pessoas da unidade ou escolhe ignorá-los e vê quantas marcações serão inseridas antes de confirmar.

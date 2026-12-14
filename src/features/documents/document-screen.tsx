@@ -1,6 +1,5 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
 import { Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition, type FormEvent } from "react";
@@ -8,6 +7,7 @@ import layout from "@/features/portal/module-page.module.css";
 import common from "@/features/requests/request-screen.module.css";
 import { formatRequestEvent } from "@/features/requests/types";
 import { getSupabaseConfig } from "@/lib/auth/config";
+import { uploadPrivateFile } from "@/lib/storage/upload-private-file";
 import {
   documentBucket,
   documentCategories,
@@ -101,8 +101,7 @@ function DocumentUploadForm({ employees, disabled, onPrepare, onFinalize, onComp
       setError("Use um nome de arquivo de até 180 caracteres.");
       return;
     }
-    const config = getSupabaseConfig();
-    if (!config) {
+    if (!getSupabaseConfig()) {
       setError("O serviço de arquivos está indisponível. Tente novamente.");
       return;
     }
@@ -142,20 +141,13 @@ function DocumentUploadForm({ employees, disabled, onPrepare, onFinalize, onComp
         return;
       }
 
-      const client = createClient(config.url, config.key, {
-        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      });
-      const payload = file.type === mimeType ? file : file.slice(0, file.size, mimeType);
-
       setPhase("uploading");
-      const { error: storageError } = await client.storage
-        .from(documentBucket)
-        .uploadToSignedUrl(prepared.path, prepared.token, payload, { contentType: mimeType, cacheControl: "0" });
+      const uploaded = await uploadPrivateFile(documentBucket, prepared.path, prepared.token, file, mimeType);
 
       setPhase("publishing");
       const result = await onFinalize(upload.id);
       if (result.ok) complete(result.message);
-      else setError(storageError ? uploadError : result.message);
+      else setError(uploaded ? result.message : uploadError);
     } catch {
       setError(uploadError);
     } finally {

@@ -15,6 +15,13 @@ import { getOccurrences } from "@/features/occurrences/data";
 import { OccurrenceScreen } from "@/features/occurrences/occurrence-screen";
 import { ModulePage } from "@/features/portal/module-page";
 import { SelfProfile } from "@/features/portal/self-profile";
+import {
+  changeVacancyStatus, createVacancy, finalizeCv, prepareApplication, prepareCv, updateApplication, updateVacancy,
+} from "@/features/recruitment/actions";
+import { getRecruitment } from "@/features/recruitment/data";
+import { RecruitmentScreen } from "@/features/recruitment/recruitment-screen";
+import { getReports } from "@/features/reports/data";
+import { ReportScreen } from "@/features/reports/report-screen";
 import { createRequest, decideRequest, recordPointAdjustment } from "@/features/requests/actions";
 import { getRequests } from "@/features/requests/data";
 import { LiveRequestScreen } from "@/features/requests/request-screen";
@@ -41,6 +48,37 @@ export default async function PanelModulePage({ params, searchParams }: {
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "curriculos-e-vagas" || module.slug === "vagas") {
+    const recruitment = await getRecruitment(profile);
+    const isRH = profile.role === "rh";
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <RecruitmentScreen
+          role={profile.role}
+          unitName={profile.unitName}
+          {...recruitment}
+          onCreateVacancy={isRH ? createVacancy.bind(null, profile.unitId) : undefined}
+          onUpdateVacancy={isRH ? updateVacancy.bind(null, profile.unitId) : undefined}
+          onChangeVacancy={isRH ? changeVacancyStatus.bind(null, profile.unitId) : undefined}
+          onUpdateApplication={isRH ? updateApplication.bind(null, profile.unitId) : undefined}
+          onPrepareApplication={prepareApplication.bind(null, profile.unitId)}
+          onPrepareCv={prepareCv.bind(null, profile.unitId)}
+          onFinalizeCv={finalizeCv.bind(null, profile.unitId)}
+        />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "relatorios") {
+    const { month, today } = getShiftPeriod(mes);
+    const data = await getReports(profile, month, today, colaborador);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <ReportScreen month={month} unitId={profile.unitId} data={data} />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "documentos" || module.slug === "meus-documentos") {
     const documents = await getDocuments(profile);
