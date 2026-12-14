@@ -1,4 +1,7 @@
 import { notFound } from "next/navigation";
+import { finalizeAdmissionUpload, prepareAdmissionUpload, requestAdmissionDocument, reviewAdmissionDocument } from "@/features/admission/actions";
+import { getAdmission } from "@/features/admission/data";
+import { AdmissionScreen } from "@/features/admission/admission-screen";
 import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
@@ -10,6 +13,9 @@ import { getEmployeeDirectory, getOwnEmployeeRecord } from "@/features/employees
 import { EmployeeDirectory } from "@/features/employees/employee-directory";
 import { getHourBank } from "@/features/hour-bank/data";
 import { LiveHourBankScreen } from "@/features/hour-bank/hour-bank-screen";
+import { closeMonthlyPoint, reopenMonthlyPoint } from "@/features/monthly-closing/actions";
+import { getMonthlyClosing } from "@/features/monthly-closing/data";
+import { MonthlyClosingScreen } from "@/features/monthly-closing/monthly-closing-screen";
 import { createOccurrence, updateOccurrence } from "@/features/occurrences/actions";
 import { getOccurrences } from "@/features/occurrences/data";
 import { OccurrenceScreen } from "@/features/occurrences/occurrence-screen";
@@ -28,9 +34,12 @@ import { LiveRequestScreen } from "@/features/requests/request-screen";
 import { isRequestDate, isRequestIntent } from "@/features/requests/types";
 import { cancelShift, saveShift } from "@/features/shifts/actions";
 import { getShifts } from "@/features/shifts/data";
+import { saveRecurringTemplate, processRecurringShifts } from "@/features/shifts/recurring-actions";
+import { getRecurringTemplates } from "@/features/shifts/recurring-data";
+import { RecurringShifts } from "@/features/shifts/recurring-shifts";
 import { ShiftScreen } from "@/features/shifts/shift-screen";
 import { getShiftPeriod } from "@/features/shifts/validation";
-import { createVacation, updateVacation } from "@/features/vacations/actions";
+import { createVacation, saveVacationBalance, updateVacation } from "@/features/vacations/actions";
 import { getVacations } from "@/features/vacations/data";
 import { VacationScreen } from "@/features/vacations/vacation-screen";
 import { getStaffDirectory, requireProfile } from "@/lib/auth/profile";
@@ -48,6 +57,35 @@ export default async function PanelModulePage({ params, searchParams }: {
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "checklist-admissao" || module.slug === "minha-admissao") {
+    const admission = await getAdmission(profile, typeof colaborador === "string" ? colaborador : undefined);
+    const isRH = profile.role === "rh";
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <AdmissionScreen role={profile.role} {...admission}
+          onRequest={isRH ? requestAdmissionDocument.bind(null, profile.unitId) : undefined}
+          onPrepare={isRH ? undefined : prepareAdmissionUpload.bind(null, profile.unitId)}
+          onFinalize={isRH ? undefined : finalizeAdmissionUpload.bind(null, profile.unitId)}
+          onReview={isRH ? reviewAdmissionDocument.bind(null, profile.unitId) : undefined}
+        />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "fechamento-do-ponto" || module.slug === "meu-espelho-de-ponto") {
+    const { month, today } = getShiftPeriod(mes);
+    const data = await getMonthlyClosing(profile, month, today, colaborador);
+    const isRH = profile.role === "rh";
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <MonthlyClosingScreen role={profile.role} month={month} data={data}
+          onClose={isRH ? closeMonthlyPoint.bind(null, profile.unitId) : undefined}
+          onReopen={isRH ? reopenMonthlyPoint.bind(null, profile.unitId) : undefined}
+        />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "curriculos-e-vagas" || module.slug === "vagas") {
     const recruitment = await getRecruitment(profile);
@@ -126,6 +164,8 @@ export default async function PanelModulePage({ params, searchParams }: {
         <VacationScreen
           role={profile.role}
           {...vacations}
+          today={getShiftPeriod(undefined).today}
+          onSaveBalance={profile.role === "rh" ? saveVacationBalance.bind(null, profile.unitId) : undefined}
           onCreate={createVacation.bind(null, profile.unitId)}
           onUpdate={updateVacation.bind(null, profile.unitId)}
         />
@@ -224,10 +264,17 @@ export default async function PanelModulePage({ params, searchParams }: {
     ? members.find((member) => member.id === colaborador)?.id
     : profile.id;
   const { month, today } = getShiftPeriod(mes);
-  const { shifts, loadError } = await getShifts(profile, month, selectedEmployeeId);
+  const [{ shifts, loadError }, recurring] = await Promise.all([
+    getShifts(profile, month, selectedEmployeeId),
+    managesShifts ? getRecurringTemplates(profile) : null,
+  ]);
 
   return (
     <ModulePage module={module} profile={profile} staff={staff}>
+      {recurring && (
+        <RecurringShifts key={profile.unitId} {...recurring} month={month} members={members}
+          save={saveRecurringTemplate.bind(null, profile.unitId)} process={processRecurringShifts.bind(null, profile.unitId)} />
+      )}
       <ShiftScreen
         mode={profile.role}
         month={month}

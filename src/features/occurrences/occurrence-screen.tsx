@@ -347,7 +347,7 @@ function OccurrenceList({ role, entries, disabled, onUpdate, onResult }: Pick<Pr
       ) : (
         <ul className={common.list}>
           {visible.map((entry) => (
-            <li key={entry.id} className={common.card}>
+            <li key={entry.id} id={`ocorrencia-${entry.id}`} tabIndex={-1} className={common.card}>
               <article>
                 <header className={common.cardHeader}>
                   <div>

@@ -22,6 +22,7 @@ async function authorize(unitId: string) {
 }
 
 function complete(message: string): OccurrenceResult {
+  revalidatePath("/painel");
   revalidatePath("/painel/ocorrencias");
   revalidatePath("/painel/minhas-ocorrencias");
   return { ok: true, message };

@@ -1,3 +1,8 @@
+import type { AdmissionTables, AdmissionFunctions } from "./admission-database";
+import type { MonthlyClosingTables, MonthlyClosingFunctions } from "./monthly-closing-database";
+import type { ScheduleClockTables, ScheduleClockFunctions } from "./schedule-clock-database";
+import type { VacationPlanningTables, VacationPlanningFunctions } from "./vacation-planning-database";
+
 export type Role = "rh" | "colaborador";
 export type EmployeeRequestType = "ajuste-ponto" | "compensacao";
 export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
@@ -77,6 +82,7 @@ type EmployeeRequestRow = {
 type HourBankSources = {
   shifts: Array<ShiftTimes & Pick<ShiftRow, "employee_id" | "shift_date">>;
   punches: AttendancePunchInput[];
+  vacations: Array<{ employee_id: string; start_date: string; end_date: string }>;
   requests: Array<Pick<EmployeeRequestRow,
     "id" | "employee_id" | "request_type" | "request_date" | "decided_at" | "requested_minutes"
     | "adjustment_operation" | "original_punch_time" | "effective_punch_time" | "adjustment_recorded_at"
@@ -223,7 +229,7 @@ type CompanyCommissionData = {
 
 export type Database = {
   public: {
-    Tables: {
+    Tables: AdmissionTables & MonthlyClosingTables & ScheduleClockTables & VacationPlanningTables & {
       profiles: {
         Row: ProfileRow;
         Insert: ProfileRow;
@@ -333,7 +339,7 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: {
+    Functions: AdmissionFunctions & MonthlyClosingFunctions & ScheduleClockFunctions & VacationPlanningFunctions & {
       process_attendance_punch_import: {
         Args: { request_unit_id: string; request_punches: AttendancePunchInput[]; commit_import: boolean };
         Returns: number;

@@ -31,6 +31,9 @@ export function SelfProfile({ profile, preview = false, employee, loadError }: P
         )}
       </dl>
       {loadError && <p className={styles.empty} role="alert">{loadError}</p>}
+      {profile.role === "colaborador" && !preview && (
+        <Link className={styles.action} href="/painel/minha-admissao" prefetch={false}>Minha admissão <ArrowUpRight aria-hidden="true" size={16} /></Link>
+      )}
       {profile.role === "colaborador" && employee && !preview && (
         <Link className={styles.action} href="/painel/meus-dados/empresa" prefetch={false}>
           <BriefcaseBusiness aria-hidden="true" size={17} />

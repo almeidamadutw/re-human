@@ -8,6 +8,8 @@ import { formatRequestDay, formatRequestEvent, isRequestDate } from "@/features/
 import {
   maxVacationNote,
   vacationStatuses,
+  type VacationBalanceEntry,
+  type VacationBalanceInput,
   type VacationCreateInput,
   type VacationEmployee,
   type VacationEntry,
@@ -15,16 +17,20 @@ import {
   type VacationStatus,
   type VacationUpdateInput,
 } from "./types";
+import { VacationBalances, VacationCalendar } from "./vacation-planning";
 import styles from "./vacation-screen.module.css";
 
 type Props = {
   role: "rh" | "colaborador";
   entries: VacationEntry[];
   employees: VacationEmployee[];
+  balances?: VacationBalanceEntry[];
+  today?: string;
   ownRecordId?: string;
   error?: string;
   onCreate: (input: VacationCreateInput) => Promise<VacationResult>;
   onUpdate: (input: VacationUpdateInput) => Promise<VacationResult>;
+  onSaveBalance?: (input: VacationBalanceInput) => Promise<VacationResult>;
 };
 
 type Decision = VacationUpdateInput["status"];
@@ -117,7 +123,7 @@ function VacationForm({ role, employees, ownRecordId, disabled, onCreate, onResu
       {unavailable ? (
         <p>{isRH ? "Cadastre um colaborador ativo nesta unidade para registrar férias." : "O RH precisa vincular sua ficha para liberar as solicitações."}</p>
       ) : (
-        <form onSubmit={submit} className={common.form}>
+        <form method="post" onSubmit={submit} className={common.form}>
           <fieldset disabled={disabled || busy} className={common.fields}>
             {isRH && (
               <div className={common.field}>
@@ -259,7 +265,7 @@ function VacationActions({ entry, role, disabled, onUpdate, onResult }: {
         )}
       </div>
       {decision && (
-        <form onSubmit={submit} className={common.confirm} key={decision}>
+        <form method="post" onSubmit={submit} className={common.confirm} key={decision}>
           <fieldset className={common.fields} disabled={disabled || busy}>
             <legend>{confirmationLabels[decision]}</legend>
             <div className={common.field}>
@@ -316,7 +322,7 @@ function VacationList({ role, entries, disabled, onUpdate, onResult }: Pick<Prop
       ) : (
         <ul className={common.list}>
           {visible.map((entry) => (
-            <li key={entry.id} className={common.card}>
+            <li key={entry.id} id={`ferias-${entry.id}`} tabIndex={-1} className={common.card}>
               <article>
                 <header className={common.cardHeader}>
                   <div>
@@ -342,10 +348,14 @@ function VacationList({ role, entries, disabled, onUpdate, onResult }: Pick<Prop
   );
 }
 
-export function VacationScreen({ role, entries, employees, ownRecordId, error, onCreate, onUpdate }: Props) {
+export function VacationScreen({ role, entries, employees, balances = [], today, ownRecordId, error, onCreate, onUpdate, onSaveBalance }: Props) {
   const router = useRouter();
+  const [hydrated, setHydrated] = useState(false);
   const [refreshing, startRefreshing] = useTransition();
   const [message, setMessage] = useState("");
+  const disabled = !hydrated || refreshing;
+
+  useEffect(() => setHydrated(true), []);
 
   function showResult(result: VacationResult) {
     setMessage(result.ok || result.refresh ? result.message : "");
@@ -355,9 +365,14 @@ export function VacationScreen({ role, entries, employees, ownRecordId, error, o
   return (
     <>
       {error && <p role="alert" className={common.storageError}>{error}</p>}
-      <VacationForm role={role} employees={employees} ownRecordId={ownRecordId} disabled={refreshing || Boolean(error)} onCreate={onCreate} onResult={showResult} />
+      {!error && today && (
+        <VacationBalances entries={entries} balances={balances} employees={employees} ownRecordId={ownRecordId}
+          today={today} onSave={onSaveBalance} disabled={disabled} onResult={showResult} />
+      )}
+      {!error && today && role === "rh" && <VacationCalendar entries={entries} today={today} />}
+      <VacationForm role={role} employees={employees} ownRecordId={ownRecordId} disabled={disabled || Boolean(error)} onCreate={onCreate} onResult={showResult} />
       <div className={common.feedback} role="status">{message && <p>{message}</p>}</div>
-      {!error && <VacationList role={role} entries={entries} disabled={refreshing} onUpdate={onUpdate} onResult={showResult} />}
+      {!error && <VacationList role={role} entries={entries} disabled={disabled} onUpdate={onUpdate} onResult={showResult} />}
     </>
   );
 }

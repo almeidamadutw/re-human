@@ -25,6 +25,7 @@ function failure(message: string): RequestActionResult {
 }
 
 function complete(message: string): RequestActionResult {
+  revalidatePath("/painel");
   revalidatePath("/painel/minhas-solicitacoes");
   revalidatePath("/painel/aprovacoes");
   return { ok: true, message };

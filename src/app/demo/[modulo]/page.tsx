@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
+import { AdmissionScreen } from "@/features/admission/admission-screen";
 import { getModule } from "@/features/dashboard/modules";
+import { MonthlyClosingScreen } from "@/features/monthly-closing/monthly-closing-screen";
 import { demoStaff, getDemoProfile, getDemoShifts } from "@/features/portal/demo";
 import { getDemoRecruitment } from "@/features/portal/demo-recruitment";
 import { getDemoReport } from "@/features/portal/demo-report";
+import { demoClosingMonth, getDemoAdmission, getDemoClosing } from "@/features/portal/demo-rh-operations";
 import { ModulePage } from "@/features/portal/module-page";
 import { RecruitmentScreen } from "@/features/recruitment/recruitment-screen";
 import { ReportScreen } from "@/features/reports/report-screen";
@@ -27,6 +30,23 @@ export default async function DemoModulePage({
   const profile = getDemoProfile(perfil);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "fechamento-do-ponto" || module.slug === "meu-espelho-de-ponto") {
+    const month = demoClosingMonth(mes, getShiftPeriod(undefined).month);
+    return (
+      <ModulePage module={module} profile={profile} staff={demoStaff} preview>
+        <MonthlyClosingScreen role={profile.role} month={month} data={getDemoClosing(profile, month, colaborador)} preview />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "checklist-admissao" || module.slug === "minha-admissao") {
+    return (
+      <ModulePage module={module} profile={profile} staff={demoStaff} preview>
+        <AdmissionScreen role={profile.role} {...getDemoAdmission(profile, colaborador)} preview />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "curriculos-e-vagas" || module.slug === "vagas") {
     return (

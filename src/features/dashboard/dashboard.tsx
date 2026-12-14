@@ -1,6 +1,9 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import type { UnitOption } from "@/lib/auth/profile";
+import { selectRhUnit } from "@/lib/auth/unit-actions";
+import { formatRequestEvent } from "@/features/requests/types";
+import type { DashboardActivity, DashboardUnitPending } from "./activity";
 import { DashboardHeader } from "./header";
 import { getModules, moduleHref } from "./modules";
 import type { DashboardModule, Role } from "./modules";
@@ -16,6 +19,7 @@ type DashboardProps = {
   unitOptions?: UnitOption[];
   hubHref?: string;
   signOutAction?: () => Promise<void>;
+  activity?: DashboardActivity;
 };
 
 function ModuleCard({ module, role, preview }: { module: DashboardModule; role: Role; preview: boolean }) {
@@ -35,7 +39,61 @@ function ModuleCard({ module, role, preview }: { module: DashboardModule; role: 
   );
 }
 
-export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, hubHref, signOutAction }: DashboardProps) {
+function UnitPending({ units, preview }: { units: DashboardUnitPending[]; preview: boolean }) {
+  return (
+    <section className={styles.section} id="pendencias" aria-labelledby="pendencias-title">
+      <h2 id="pendencias-title">Pendências das unidades</h2>
+      <div className={styles.pendingUnits}>
+        {units.map(({ id, name, items, incomplete }) => (
+          <section className={styles.pendingUnit} key={id} aria-labelledby={`pendencias-${id}`}>
+            <header className={styles.pendingHeading}>
+              <h3 id={`pendencias-${id}`}>{name}</h3>
+              {(!incomplete || items.length > 0) && <span>{items.length} {items.length === 1 ? "pendência" : "pendências"}</span>}
+            </header>
+            {incomplete && <p role="status">Parte das pendências está indisponível. Atualize a página para tentar novamente.</p>}
+            {items.length === 0 && !incomplete && <p>Nenhuma pendência aguardando análise.</p>}
+            {items.length > 0 && (
+              <ul className={styles.pendingList}>
+                {items.map((item) => {
+                  const content = (
+                    <>
+                      <span className={styles.pendingCopy}>
+                        <strong>{item.title}</strong>
+                        <span>{item.employeeName} · {item.detail}</span>
+                        <time dateTime={item.at}>Recebido em {formatRequestEvent(item.at)}</time>
+                      </span>
+                      <ArrowUpRight aria-hidden="true" size={17} />
+                    </>
+                  );
+                  return (
+                    <li key={`${item.module}-${item.id}`}>
+                      {preview ? (
+                        <Link className={styles.pendingLink}
+                          href={`${moduleHref(item.module, "rh", true)}#solicitacao-${encodeURIComponent(item.id)}`}>
+                          {content}
+                        </Link>
+                      ) : (
+                        <form action={selectRhUnit}>
+                          <input type="hidden" name="unitId" value={id} />
+                          <input type="hidden" name="module" value={item.module} />
+                          <input type="hidden" name="itemId" value={item.id} />
+                          {item.employeeRecordId && <input type="hidden" name="employeeRecordId" value={item.employeeRecordId} />}
+                          <button type="submit" className={styles.pendingLink}>{content}</button>
+                        </form>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, hubHref, signOutAction, activity }: DashboardProps) {
   const modules = getModules(role);
   const homeHref = preview ? `/demo?perfil=${role}` : "/painel";
   const firstName = name.trim().split(/\s+/, 1)[0];
@@ -47,7 +105,15 @@ export function Dashboard({ role, name, preview = false, unit, unitId, unitOptio
   return (
     <div className={styles.dashboard}>
       <a className={styles.skipLink} href="#conteudo">Ir para o conteúdo</a>
-      <DashboardHeader homeHref={homeHref} preview={preview} hubHref={hubHref} signOutAction={signOutAction} />
+      <DashboardHeader
+        homeHref={homeHref}
+        preview={preview}
+        hubHref={hubHref}
+        signOutAction={signOutAction}
+        pendingHref={activity?.pending?.length ? `${homeHref}#pendencias` : undefined}
+        notices={activity?.notices}
+        noticesIncomplete={activity?.noticesIncomplete}
+      />
       <main className={styles.main} id="conteudo" tabIndex={-1}>
         {preview && (
           <div className={styles.previewBar}>
@@ -67,6 +133,8 @@ export function Dashboard({ role, name, preview = false, unit, unitId, unitOptio
           </div>
           {unitSelector ?? (unit && <span className={styles.unit}><MapPin aria-hidden size={15} />{unit}</span>)}
         </section>
+
+        {role === "rh" && activity?.pending && <UnitPending units={activity.pending} preview={preview} />}
 
         <section aria-labelledby="atalhos-title" className={styles.section} id="areas">
           <h2 id="atalhos-title">Acesso rápido</h2>

@@ -161,12 +161,13 @@ function DaysList({ month, days, names }: { month: string; days: HourBankDay[]; 
       ) : (
         <ul className={styles.entries}>
           {days.map((day) => {
-            const { employeeId, date, expectedMinutes, workedMinutes, approvedCompensationMinutes, compensatedMinutes, minutes, adjusted } = day;
+            const { employeeId, date, expectedMinutes, workedMinutes, approvedCompensationMinutes, compensatedMinutes, minutes, adjusted, vacationApproved } = day;
             return (
               <li className={styles.day} key={`${employeeId}-${date}`}>
                 <div className={styles.entryText}>
                   <strong><time dateTime={date}>{dateLabel(date)}</time>{names?.has(employeeId) && <> · {names.get(employeeId)}</>}</strong>
                   {adjusted && <p>Ajuste de ponto aplicado</p>}
+                  {vacationApproved && <p>Férias aprovadas.</p>}
                 </div>
                 <dl className={styles.dayDetails}>
                   <div><dt>Previsto</dt><dd>{duration(expectedMinutes)}</dd></div>

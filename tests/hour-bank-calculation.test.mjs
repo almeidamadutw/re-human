@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { calculateHourBank } from "../src/features/hour-bank/calculation.ts";
+import { calculateHourBank } from "../src/features/hour-bank/calculation-v1.ts";
 import { summarizeLedger } from "../src/features/hour-bank/ledger.ts";
 
 const employeeId = "colaborador";
@@ -29,6 +29,25 @@ function request(date, overrides = {}) {
 function calculate(overrides) {
   return calculateHourBank({ month: "2026-12", today: "2026-12-10", shifts: [], punches: [], requests: [], ...overrides });
 }
+
+test("neutraliza dias escalados em férias aprovadas e separa batidas de férias para conferência", () => {
+  const dayOff = "2026-12-02";
+  const punched = "2026-12-03";
+  const after = "2026-12-04";
+  const { days, entries, issues } = calculate({
+    vacations: [{ employeeId, startDate: dayOff, endDate: punched }],
+    shifts: [shift(dayOff), shift(punched), shift(after)],
+    requests: [request(dayOff, { minutes: 480 })],
+    punches: punches(punched, "09:00", "12:00", "13:00", "18:00"),
+  });
+  assert.deepEqual(entries, []);
+  assert.deepEqual(days.map(({ date, vacationApproved, expectedMinutes, compensatedMinutes }) =>
+    [date, vacationApproved, expectedMinutes, compensatedMinutes],
+  ), [[dayOff, true, 0, 0]]);
+  assert.deepEqual(issues.map(({ date, code }) => [date, code]), [
+    [after, "missing-punches"], [punched, "vacation-punches"],
+  ]);
+});
 
 test("debita somente o déficit observado e discrimina a parte compensada uma vez", () => {
   const first = "2026-12-02";

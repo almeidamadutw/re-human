@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getDashboardActivity } from "@/features/dashboard/activity-data";
 import { Dashboard } from "@/features/dashboard/dashboard";
 import { HubFrameStatus } from "@/features/dashboard/hub-links";
 import { requireProfile } from "@/lib/auth/profile";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PanelPage() {
   const profile = await requireProfile();
-  const embedded = await isEmbeddedHubSession();
+  const [embedded, activity] = await Promise.all([isEmbeddedHubSession(), getDashboardActivity(profile)]);
   const hub = hubUrl("/espaco/");
   return (
     <>
@@ -22,6 +23,7 @@ export default async function PanelPage() {
         unit={profile.unitName}
         unitId={profile.unitId}
         unitOptions={profile.unitOptions}
+        activity={activity}
         hubHref={hub.href}
         signOutAction={signOutAction}
       />

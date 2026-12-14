@@ -47,6 +47,10 @@ export function ImportedAttendanceScreen({ month, unitId, punches, error, staff,
       <section className={styles.panel} aria-labelledby="attendance-filters-title">
         <header className={styles.panelHeading}>
           <h2 id="attendance-filters-title">Espelho de ponto</h2>
+          <Link className={styles.request} prefetch={false}
+            href={`/painel/${staff ? "fechamento-do-ponto" : "meu-espelho-de-ponto"}?mes=${month}${selectedEmployeeId ? "&colaborador=" + encodeURIComponent(selectedEmployeeId) : ""}`}>
+            {staff ? "Abrir fechamento mensal" : "Ver espelho fechado"}
+          </Link>
           {!staff && (
             <Link href="/painel/minhas-solicitacoes?tipo=ajuste-ponto" className={styles.request}>
               Solicitar ajuste de ponto

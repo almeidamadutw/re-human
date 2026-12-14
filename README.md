@@ -46,6 +46,7 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis.
 - Aplique as migrações `create_employee_records` e `add_employee_private_details` antes de publicar a ficha completa.
 
 - Em **Escalas**, o RH filtra por mês e colaborador e pode cadastrar, corrigir horários ou cancelar um turno. A primeira versão aceita um turno ativo por pessoa e dia, com entrada e saída no mesmo dia e intervalo opcional.
+- Em **Escalas recorrentes**, o RH salva modelos 5×2 por unidade. Cada dia pode ter horários e intervalo próprios. Ao escolher as pessoas, o período e as datas a pular, a prévia contabiliza os turnos novos e preservados. A aplicação mantém os dias que já tiveram turno cadastrado ou cancelado.
 - Em **Meus dados**, o colaborador pode conferir o próprio perfil e abrir **Minha escala**. No calendário mensal, os dias com turno ficam destacados. Ao selecionar uma data, ele consulta a entrada, a saída e o intervalo do próprio turno.
 - A migração `create_shifts` cria as regras de acesso e mantém turnos cancelados no banco. Em produção são necessários perfis de RH e colaborador ativos e vinculados à unidade.
 - A demonstração permite simular o fluxo com dados fictícios. As alterações ficam disponíveis na aba em uso ao alternar entre os dois perfis.
@@ -60,6 +61,7 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis.
 
 - Em **Minhas férias**, o colaborador com ficha vinculada pode solicitar um período, acompanhar o histórico e cancelar pedidos pendentes.
 - Em **Férias**, o RH pode registrar períodos para fichas da unidade, aprovar ou recusar solicitações e cancelar períodos. A tela permite filtrar por mês e situação.
+- O RH informa o saldo inicial e a data de referência de cada ficha. A tela desconta os dias já usados e os agendados nos períodos aprovados. O calendário mensal permite conferir quem estará de férias no mesmo setor. No banco de horas, dias de escala cobertos por férias aprovadas ficam neutros. Marcações nesses dias aparecem para conferência.
 - Aplique a migração `employee_vacations` antes de publicar essas telas.
 
 ## Ocorrências
@@ -70,6 +72,8 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis.
 ## Documentos
 
 Em **Documentos**, o RH seleciona uma ficha da unidade e envia um PDF, JPG ou PNG de até 10 MiB. Em **Meus documentos**, cada colaborador pode baixar os arquivos disponíveis na própria ficha. A migração `employee_documents` configura o armazenamento privado e as permissões.
+
+Em **Checklist de admissão**, o RH confere o preenchimento dos dados pessoais, profissionais e de pagamento e solicita documentos. Em **Minha admissão**, o colaborador envia o arquivo pedido. O RH pode conferir ou pedir correção com motivo. Os envios e decisões ficam no histórico da solicitação.
 
 ## Recrutamento
 
@@ -84,6 +88,7 @@ Em **Relatórios**, o RH escolhe a unidade, o mês e, se quiser, um colaborador.
 ## Ponto, banco de horas e solicitações
 
 - Em **Ponto e jornada**, o RH importa o arquivo Excel `.xlsx` original do aparelho. O navegador lê a aba **Registros** sem enviar o arquivo. Na conferência, o RH vincula os códigos da planilha às pessoas da unidade ou escolhe ignorá-los e vê quantas marcações serão inseridas antes de confirmar.
+- O RH pode guardar o vínculo entre o código do relógio e o colaborador ao confirmar a importação. A próxima planilha da mesma unidade já abre com esses vínculos selecionados. Alterações valem para as importações seguintes e preservam o histórico de batidas.
 - Após confirmar, o sistema registra apenas as marcações vinculadas aos colaboradores. Reimportar a mesma pessoa, data e horário não insere outra batida. O RH filtra a unidade por mês e pessoa, e em **Meu ponto** o colaborador vê as próprias batidas originais por dia. O sistema preserva os horários do aparelho sem classificar entrada, intervalo e saída automaticamente.
 - Na demo, **Ponto e jornada** e **Meu ponto** continuam mostrando marcações fictícias, situações e o caminho para solicitar um ajuste.
 - Em **Minhas solicitações**, o colaborador envia pedidos de ajuste de ponto ou compensação de horas e acompanha a decisão. É possível iniciar os pedidos pelo **Meu ponto** e pelo **Meu banco de horas**.
@@ -93,6 +98,12 @@ Em **Relatórios**, o RH escolhe a unidade, o mês e, se quiser, um colaborador.
 - O cálculo compara a escala descontando o intervalo com as batidas válidas em pares de entrada e saída. A compensação aprovada é identificada dentro do débito correspondente para que a falta de horas seja contada uma vez. Compensação de jornada inteira também pode ser confirmada em um dia sem batidas.
 - Dias com dados insuficientes ficam para conferência fora do saldo apurado. A data atual entra na apuração a partir do dia seguinte, no horário de São Paulo. O saldo pode mudar quando a escala, as batidas ou as decisões forem atualizadas. Os exemplos e decisões da demo ficam na sessão da aba.
 - Aplique as migrações `structure_employee_point_adjustments` e `read_hour_bank_inputs` antes de publicar o banco de horas.
+
+## Fechamento do ponto e pendências
+
+Em **Fechamento do ponto**, o RH seleciona um mês encerrado e um colaborador, confere os dias e resolve solicitações pendentes. Se houver dias sem apuração, é preciso registrar uma ressalva para fechar. O colaborador acessa **Meu espelho de ponto** para consultar e imprimir a versão fechada. Uma reabertura exige motivo e fica no histórico do RH.
+
+O painel do RH reúne os pedidos de ajuste, compensação, férias, justificativas e documentos de admissão enviados para conferência nas unidades autorizadas. Selecionar uma pendência abre o registro na unidade correspondente. O sino do colaborador reúne as decisões sobre seus pedidos e as atualizações nos documentos de admissão.
 
 ## Identidade visual
 

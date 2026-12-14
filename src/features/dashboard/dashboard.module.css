@@ -149,7 +149,9 @@
 
 .notificationPanel {
   right: 0;
-  width: min(18rem, 100vw - 3rem);
+  width: min(24rem, 100vw - 2rem);
+  max-height: min(28rem, 68svh);
+  overflow: auto;
   padding: 1rem;
 }
 
@@ -163,6 +165,115 @@
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.45;
+}
+
+.noticeCount {
+  padding: 0.18rem 0.4rem;
+  border-radius: 999px;
+  background: var(--brand-lime);
+  color: var(--navy);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.noticeList,
+.pendingList {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pendingList {
+  max-height: 23rem;
+  overflow-y: auto;
+}
+
+.noticeList li + li,
+.pendingList li + li {
+  border-top: 1px solid var(--line);
+}
+
+.noticeLink,
+.pendingLink {
+  width: 100%;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  text-decoration: none;
+}
+
+.noticeLink,
+.pendingCopy {
+  display: grid;
+  gap: 0.22rem;
+  overflow-wrap: anywhere;
+}
+
+.noticeLink:hover,
+.pendingLink:hover {
+  background: var(--brand-tint);
+}
+
+.noticeLink:focus-visible,
+.pendingLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.noticeLink span,
+.noticeLink time,
+.pendingCopy span,
+.pendingCopy time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.pendingUnits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.7rem;
+}
+
+.pendingUnit {
+  min-width: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: white;
+}
+
+.pendingHeading,
+.pendingLink {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pendingHeading h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.pendingHeading span,
+.pendingUnit > p {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.pendingHeading span {
+  flex: none;
+}
+
+.pendingLink svg {
+  flex: none;
+  color: var(--accent);
 }
 
 .main {

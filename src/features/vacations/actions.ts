@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isRequestDate } from "@/features/requests/types";
 import { getProfile } from "@/lib/auth/profile";
 import { getAuthClient } from "@/lib/auth/server";
-import { maxVacationNote, type VacationCreateInput, type VacationResult, type VacationUpdateInput } from "./types";
+import { maxVacationBalanceDays, maxVacationNote, type VacationBalanceInput, type VacationCreateInput, type VacationResult, type VacationUpdateInput } from "./types";
 
 const uuid = /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i;
 const stale = "O pedido mudou ou ficou indisponível. Confira os dados atuais.";
@@ -22,9 +22,35 @@ async function authorize(unitId: string) {
 }
 
 function complete(message: string): VacationResult {
+  revalidatePath("/painel");
   revalidatePath("/painel/ferias");
   revalidatePath("/painel/minhas-ferias");
+  revalidatePath("/painel/banco-de-horas");
+  revalidatePath("/painel/meu-banco-de-horas");
   return { ok: true, message };
+}
+
+export async function saveVacationBalance(unitId: string, input: VacationBalanceInput): Promise<VacationResult> {
+  const auth = await authorize(unitId);
+  if (!auth.client) return failure(auth.error);
+  if (auth.profile.role !== "rh") return failure("Somente o RH da unidade pode registrar o saldo de férias.");
+  if (!input || typeof input.employeeId !== "string" || !uuid.test(input.employeeId) ||
+    !isRequestDate(input.referenceDate) || (input.periodEnd !== null && (!isRequestDate(input.periodEnd) || input.periodEnd < input.referenceDate)) ||
+    !Number.isInteger(input.openingDays) || input.openingDays < 0 || input.openingDays > maxVacationBalanceDays ||
+    typeof input.note !== "string" || input.note.trim().length > maxVacationNote ||
+    (input.updatedAt !== null && (typeof input.updatedAt !== "string" || input.updatedAt.length > 64 || !Number.isFinite(Date.parse(input.updatedAt))))) {
+    return failure("Confira o colaborador, os dias de saldo e as datas do período.");
+  }
+  const { data, error } = await auth.client.rpc("save_employee_vacation_balance", {
+    record_id: input.employeeId, request_unit_id: unitId, balance_reference_date: input.referenceDate,
+    balance_opening_days: input.openingDays, balance_period_end: input.periodEnd ?? undefined,
+    balance_note: input.note.trim() || undefined, expected_updated_at: input.updatedAt ?? undefined,
+  });
+  if (error) return failure("Não foi possível salvar o saldo de férias. Tente novamente.");
+  if (!data) return { ok: false, refresh: true, message: "O cadastro ou saldo mudou. Reabra o saldo atual e tente novamente." };
+  revalidatePath("/painel/ferias");
+  revalidatePath("/painel/minhas-ferias");
+  return { ok: true, message: "Saldo de férias atualizado." };
 }
 
 export async function createVacation(unitId: string, input: VacationCreateInput): Promise<VacationResult> {

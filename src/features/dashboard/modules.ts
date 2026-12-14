@@ -24,6 +24,8 @@ export type ModuleSlug =
   | "escalas"
   | "ferias"
   | "ponto"
+  | "fechamento-do-ponto"
+  | "checklist-admissao"
   | "banco-de-horas"
   | "ocorrencias"
   | "documentos"
@@ -31,6 +33,8 @@ export type ModuleSlug =
   | "relatorios"
   | "minha-escala"
   | "meu-ponto"
+  | "meu-espelho-de-ponto"
+  | "minha-admissao"
   | "minhas-solicitacoes"
   | "minhas-ferias"
   | "minhas-ocorrencias"
@@ -54,6 +58,8 @@ const modulesByRole = {
     { slug: "escalas", title: "Escalas", description: "Organize turnos, horários e intervalos.", icon: CalendarRange, tone: "lime" },
     { slug: "ferias", title: "Férias", description: "Acompanhe períodos e solicitações.", icon: CalendarDays, tone: "emerald" },
     { slug: "ponto", title: "Ponto e jornada", description: "Confira registros e ajustes de jornada.", icon: Clock3, tone: "mint" },
+    { slug: "fechamento-do-ponto", title: "Fechamento do ponto", description: "Revise a competência e feche o espelho de cada colaborador.", icon: CalendarCheck2, tone: "emerald" },
+    { slug: "checklist-admissao", title: "Checklist de admissão", description: "Confira as fichas e acompanhe os documentos solicitados.", icon: ClipboardList, tone: "mint" },
     { slug: "banco-de-horas", title: "Banco de horas", description: "Consulte saldos e compensações.", icon: Hourglass, tone: "lime" },
     { slug: "ocorrencias", title: "Ocorrências", description: "Analise faltas, atrasos e justificativas.", icon: TriangleAlert, tone: "lime" },
     { slug: "documentos", title: "Documentos", description: "Gerencie arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
@@ -68,6 +74,8 @@ const modulesByRole = {
     { slug: "minhas-ocorrencias", title: "Minhas ocorrências", description: "Acompanhe seus registros e envie justificativas.", icon: TriangleAlert, tone: "lime" },
     { slug: "meu-banco-de-horas", title: "Meu banco de horas", description: "Veja seu saldo e suas compensações.", icon: CalendarSync, tone: "lime" },
     { slug: "meus-documentos", title: "Meus documentos", description: "Consulte seus arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
+    { slug: "minha-admissao", title: "Minha admissão", description: "Acompanhe seu checklist e envie os documentos solicitados.", icon: ClipboardList, tone: "mint" },
+    { slug: "meu-espelho-de-ponto", title: "Meu espelho de ponto", description: "Consulte e imprima o espelho fechado pelo RH.", icon: CalendarCheck2, tone: "emerald" },
     { slug: "meus-dados", title: "Meus dados", description: "Consulte seus dados e informações de trabalho.", icon: UserRound, tone: "mint" },
     { slug: "vagas", title: "Vagas internas", description: "Candidate-se às vagas da unidade e acompanhe sua candidatura.", icon: BriefcaseBusiness, tone: "emerald" },
   ],

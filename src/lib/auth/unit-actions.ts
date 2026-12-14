@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { dashboardReviewHref } from "@/features/dashboard/activity";
 import { getModule } from "@/features/dashboard/modules";
 import { requireProfile } from "./profile";
 import { setSelectedRhUnit } from "./unit-preference";
@@ -20,5 +21,7 @@ export async function selectRhUnit(formData: FormData): Promise<void> {
   await setSelectedRhUnit(requestedUnit);
   const module = formData.get("module");
   const destination = typeof module === "string" ? getModule("rh", module) : undefined;
-  redirect(destination ? `/painel/${destination.slug}` : "/painel");
+  redirect(destination
+    ? dashboardReviewHref(destination.slug, formData.get("itemId"), formData.get("employeeRecordId"))
+    : "/painel");
 }

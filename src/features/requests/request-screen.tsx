@@ -411,7 +411,7 @@ function RequestList({ role, requests, error, onReview, onAdjust }: {
             const canReview = isRH && status === "pendente" && Boolean(onReview);
             const canComplete = isRH && status === "aprovada" && request.type === "ajuste-ponto" && !request.adjustment && Boolean(onAdjust);
             return (
-              <li key={request.id} id={`solicitacao-${request.id}`} className={styles.card}>
+              <li key={request.id} id={`solicitacao-${request.id}`} tabIndex={-1} className={styles.card}>
                 <article aria-label={`${requestTypes[request.type]}, ${formatRequestDay(request.date)}`}>
                   <header className={styles.cardHeader}>
                     <div>

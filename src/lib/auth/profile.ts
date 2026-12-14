@@ -115,21 +115,20 @@ export const getStaffDirectory = cache(async (): Promise<StaffMember[]> => {
     throw new Error("A conexão com o RH está indisponível.");
   }
 
-  const { data, error } = await client
-    .from("profiles")
-    .select("id, full_name, role, active")
-    .eq("unit_id", profile.unitId)
-    .order("full_name")
-    .order("id");
-
-  if (error) {
-    throw new Error("A lista de colaboradores está indisponível.");
+  const staff: StaffMember[] = [];
+  const pageSize = 500;
+  let cursor: string | undefined;
+  for (;;) {
+    const query = client.from("profiles").select("id, full_name, role, active")
+      .eq("unit_id", profile.unitId).order("id").limit(pageSize);
+    if (cursor) query.gt("id", cursor);
+    const { data, error } = await query;
+    if (error) throw new Error("A lista de colaboradores está indisponível.");
+    for (const person of data) {
+      staff.push({ id: person.id, fullName: person.full_name, role: person.role, active: person.active });
+    }
+    if (data.length < pageSize) break;
+    cursor = data[data.length - 1].id;
   }
-
-  return data.map(({ id, full_name, role, active }) => ({
-    id,
-    fullName: full_name,
-    role,
-    active,
-  }));
+  return staff.sort((a, b) => a.fullName.localeCompare(b.fullName, "pt-BR") || a.id.localeCompare(b.id));
 });

@@ -59,6 +59,7 @@ export async function getHourBank(
       time: row.punch_time,
     })),
     requests,
+    vacations: data.vacations?.map((row) => ({ employeeId: row.employee_id, startDate: row.start_date, endDate: row.end_date })),
   });
 
   return { calculation };

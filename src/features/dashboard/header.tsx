@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, Headphones, Home, LayoutGrid, LogIn, LogOut, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/features/brand/brand-mark";
+import { formatRequestEvent } from "@/features/requests/types";
+import { dashboardTargetAnchor, type DashboardNotice } from "./activity";
+import { moduleHref } from "./modules";
 import { HubLink } from "./hub-links";
 import { supportHref } from "@/lib/support";
 import styles from "./dashboard.module.css";
@@ -15,9 +18,12 @@ type HeaderProps = {
   preview: boolean;
   hubHref?: string;
   signOutAction?: () => Promise<void>;
+  pendingHref?: string;
+  notices?: DashboardNotice[];
+  noticesIncomplete?: boolean;
 };
 
-export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: HeaderProps) {
+export function DashboardHeader({ homeHref, preview, hubHref, signOutAction, pendingHref, notices = [], noticesIncomplete }: HeaderProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -104,10 +110,34 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction }: H
           >
             <Bell size={20} aria-hidden />
             <span className={styles.notificationLabel}>Notificações</span>
+            {notices.length > 0 && <span className={styles.noticeCount} aria-hidden="true">{notices.length}</span>}
           </button>
           <section aria-label="Notificações" className={styles.notificationPanel} hidden={panel !== "notificacoes"} id="dashboard-notificacoes">
             <h2>Notificações</h2>
-            <p>{preview ? "Nenhum aviso nesta demonstração." : "Os avisos do RE-HUMAN aparecerão aqui."}</p>
+            {noticesIncomplete && <p role="status">Alguns avisos estão indisponíveis. Atualize a página para tentar novamente.</p>}
+            {notices.length > 0 && (
+              <ul className={styles.noticeList}>
+                {notices.map((notice) => (
+                  <li key={notice.id}>
+                    <Link
+                      className={styles.noticeLink}
+                      href={`${moduleHref(notice.module, "colaborador", preview)}${dashboardTargetAnchor(notice.module, notice.itemId)}`}
+                      prefetch={false}
+                      onClick={() => setPanel(null)}
+                    >
+                      <strong>{notice.title}</strong>
+                      <span>{notice.detail}</span>
+                      {notice.note && <span>{notice.note}</span>}
+                      <time dateTime={notice.at}>{formatRequestEvent(notice.at)}</time>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pendingHref && <Link className={styles.noticeLink} href={pendingHref} onClick={() => setPanel(null)}>Ver pendências das unidades</Link>}
+            {notices.length === 0 && !noticesIncomplete && !pendingHref && (
+              <p>{preview ? "Nenhum aviso nesta demonstração." : "Nenhum aviso recebido."}</p>
+            )}
           </section>
         </div>
       </div>

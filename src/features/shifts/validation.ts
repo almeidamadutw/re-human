@@ -23,7 +23,7 @@ export function getMonthRange(month: string) {
   return { start: `${month}-01`, end };
 }
 
-function isCalendarDate(value: string) {
+export function isCalendarDate(value: string) {
   if (!/^20\d{2}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;

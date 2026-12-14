@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import type { StaffMember } from "@/lib/auth/profile";
-import { confirmPunchImport, previewPunchImport, type ImportedPunch } from "./import-actions";
+import {
+  confirmPunchImport, getRememberedClockCodes, previewPunchImport,
+  type ClockCodeConfirmation, type ImportedPunch, type RememberedClockCode,
+} from "./import-actions";
 import styles from "./import-panel.module.css";
 
 type Workbook = Awaited<ReturnType<typeof import("./import-workbook").parseAttendanceWorkbook>>;
@@ -18,8 +21,8 @@ type Selection = {
   ignoredPunches: number;
   month: string;
 };
-type Review = Selection & { newCount: number; duplicates: number };
-type Result = { inserted: number; duplicates: number; month: string };
+type Review = Selection & { newCount: number; duplicates: number; confirmations: ClockCodeConfirmation[]; changesToRemember: number };
+type Result = { inserted: number; duplicates: number; month: string; remembered: number };
 
 const ignoreOption = "ignorar";
 const maxSelectedPunches = 10_000;
@@ -69,12 +72,22 @@ function getSelection(people: SourcePerson[], assignments: Map<string, string>, 
   return { punches, mapped: used.size, ignored, ignoredPunches, month: earliestDate.slice(0, 7) };
 }
 
-function SourceAssignment({ person, staff, value, used, disabled, onChange }: {
+function prefillAssignments(mappings: RememberedClockCode[], activeIds: Set<string>) {
+  const counts = new Map<string, number>();
+  for (const { employeeId } of mappings) counts.set(employeeId, (counts.get(employeeId) ?? 0) + 1);
+  return new Map(mappings
+    .filter(({ employeeId }) => activeIds.has(employeeId) && counts.get(employeeId) === 1)
+    .map(({ code, employeeId }) => [code, employeeId]));
+}
+
+function SourceAssignment({ person, staff, value, used, disabled, savedName, wasRemembered, onChange }: {
   person: SourcePerson;
   staff: StaffMember[];
   value?: string;
   used: Set<string>;
   disabled: boolean;
+  savedName?: string;
+  wasRemembered: boolean;
   onChange: (value: string) => void;
 }) {
   const descriptionId = useId();
@@ -104,6 +117,11 @@ function SourceAssignment({ person, staff, value, used, disabled, onChange }: {
           ))}
           <option value={ignoreOption}>Ignorar código e suas marcações</option>
         </select>
+        {wasRemembered && (
+          <span className={styles.note}>
+            {savedName ? `Vínculo salvo: ${savedName}. Confira antes de importar.` : "O colaborador do vínculo salvo está indisponível."}
+          </span>
+        )}
       </div>
     </li>
   );
@@ -119,6 +137,9 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
   const activeStaff = staff.filter((employee) => employee.active && employee.role === "colaborador");
   const [workbook, setWorkbook] = useState<Workbook>();
   const [assignments, setAssignments] = useState(() => new Map<string, string>());
+  const [remembered, setRemembered] = useState(() => new Map<string, RememberedClockCode>());
+  const [remember, setRemember] = useState(true);
+  const [memoryError, setMemoryError] = useState("");
   const [review, setReview] = useState<Review>();
   const [result, setResult] = useState<Result>();
   const [pending, setPending] = useState<Pending>();
@@ -143,10 +164,24 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
     setReview(undefined);
     setWorkbook(undefined);
     setAssignments(new Map());
+    setRemembered(new Map());
+    setRemember(true);
+    setMemoryError("");
 
     try {
       const { parseAttendanceWorkbook } = await import("./import-workbook");
-      setWorkbook(await parseAttendanceWorkbook(file));
+      const parsed = await parseAttendanceWorkbook(file);
+      const codes = parsed.employees.filter((person) => person.punches.length > 0).map((person) => person.code);
+      setWorkbook(parsed);
+      try {
+        const memory = await getRememberedClockCodes(unitId, codes);
+        if (memory.ok) {
+          setRemembered(new Map(memory.mappings.map((mapping) => [mapping.code, mapping])));
+          setAssignments(prefillAssignments(memory.mappings, new Set(activeStaff.map((employee) => employee.id))));
+        } else setMemoryError(memory.error);
+      } catch {
+        setMemoryError("Não foi possível verificar os vínculos salvos. Selecione os colaboradores para esta importação.");
+      }
     } catch (cause) {
       setError(cause instanceof Error && cause.message ? cause.message : "Não foi possível ler a planilha de ponto.");
     } finally {
@@ -174,9 +209,23 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
 
     setError("");
     setPending("reviewing");
+    const confirmations: ClockCodeConfirmation[] = [];
+    let changesToRemember = 0;
+    if (!memoryError) {
+      for (const { code } of people) {
+        const employeeId = assignments.get(code);
+        const saved = remembered.get(code);
+        if (!employeeId || employeeId === ignoreOption) continue;
+        const unchanged = employeeId === saved?.employeeId;
+        if (!remember && !unchanged) continue;
+        // A prefilled link still has to match the database when the import is confirmed.
+        confirmations.push({ code, employeeId, expectedUpdatedAt: saved?.updatedAt ?? null });
+        if (!unchanged) changesToRemember++;
+      }
+    }
     try {
       const response = await previewPunchImport(unitId, selection.punches);
-      if (response.ok) setReview({ ...selection, newCount: response.newCount, duplicates: response.duplicates });
+      if (response.ok) setReview({ ...selection, newCount: response.newCount, duplicates: response.duplicates, confirmations, changesToRemember });
       else setError(response.error);
     } catch {
       setError("Não foi possível conferir as marcações. Tente novamente.");
@@ -186,18 +235,28 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
   }
 
   async function confirmImport() {
-    if (pending || !review?.newCount) return;
+    if (pending || !review || (!review.newCount && !review.changesToRemember)) return;
 
     setError("");
     setPending("confirming");
     try {
-      const response = await confirmPunchImport(unitId, review.punches);
+      const response = await confirmPunchImport(unitId, review.punches, review.confirmations);
       if (!response.ok) {
+        if (response.mappingConflict) {
+          setReview(undefined);
+          const memory = await getRememberedClockCodes(unitId, people.map((person) => person.code));
+          if (memory.ok) setRemembered(new Map(memory.mappings.map((mapping) => [mapping.code, mapping])));
+          else setMemoryError(memory.error);
+          mappingTitle.current?.focus();
+        }
         setError(response.error);
         return;
       }
 
-      setResult({ inserted: response.inserted ?? response.newCount, duplicates: response.duplicates, month: review.month });
+      setResult({
+        inserted: response.inserted ?? response.newCount, duplicates: response.duplicates, month: review.month,
+        remembered: review.changesToRemember,
+      });
       setReview(undefined);
       setWorkbook(undefined);
       setAssignments(new Map());
@@ -242,6 +301,7 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
               <h3 ref={mappingTitle} tabIndex={-1}>Vincular colaboradores</h3>
               <p>Escolha uma pessoa ativa da unidade para cada código. Se a pessoa estiver inativa ou fora da lista, selecione a opção de ignorar.</p>
               {!activeStaff.length && <p className={styles.note}>Nenhum colaborador ativo está disponível para vínculo nesta unidade.</p>}
+              {memoryError && <p role="alert" className={styles.note}>{memoryError}</p>}
               <ul className={styles.mappingList} role="list">
                 {people.map((person) => (
                   <SourceAssignment
@@ -251,12 +311,20 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
                     value={assignments.get(person.code)}
                     used={assignedIds}
                     disabled={Boolean(review || pending)}
+                    wasRemembered={remembered.has(person.code)}
+                    savedName={activeStaff.find((employee) => employee.id === remembered.get(person.code)?.employeeId)?.fullName}
                     onChange={(value) => assign(person.code, value)}
                   />
                 ))}
               </ul>
               {!review && (
                 <>
+                  {!memoryError && (
+                    <label className={styles.remember}>
+                      <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.currentTarget.checked)} disabled={Boolean(pending)} />
+                      Lembrar vínculos confirmados nesta unidade
+                    </label>
+                  )}
                   {allDecided && !hasMapped && <p className={styles.note}>Vincule pelo menos um código para conferir a importação.</p>}
                   <button type="button" className={styles.primary} onClick={previewImport} disabled={Boolean(pending) || !allDecided || !hasMapped}>
                     Conferir importação
@@ -279,11 +347,12 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
             <div><dt>Repetições na planilha</dt><dd>{workbook?.duplicateCount ?? 0}</dd></div>
             <div><dt>Já registradas</dt><dd>{review.duplicates}</dd></div>
             <div><dt>Novas marcações</dt><dd>{review.newCount}</dd></div>
+            {review.changesToRemember > 0 && <div><dt>Vínculos para salvar</dt><dd>{review.changesToRemember}</dd></div>}
           </dl>
           {review.newCount === 0 && <p>Nenhuma marcação nova para importar.</p>}
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={confirmImport} disabled={Boolean(pending) || review.newCount === 0}>
-              Confirmar importação
+            <button type="button" className={styles.primary} onClick={confirmImport} disabled={Boolean(pending) || (!review.newCount && !review.changesToRemember)}>
+              {review.newCount ? "Confirmar importação" : "Confirmar vínculos"}
             </button>
             <button type="button" className={styles.secondary} onClick={revise} disabled={Boolean(pending)}>Rever vínculos</button>
           </div>
@@ -298,6 +367,7 @@ export function AttendanceImportPanel({ staff, unitId }: { staff: StaffMember[];
               ? `${markingCount(result.inserted)} ${result.inserted === 1 ? "importada" : "importadas"}.`
               : "Nenhuma marcação nova foi importada."}</strong>
             <span>{markingCount(result.duplicates)} {result.duplicates === 1 ? "já existente" : "já existentes"}.</span>
+            {result.remembered > 0 && <span>{result.remembered} {result.remembered === 1 ? "vínculo salvo" : "vínculos salvos"} nesta unidade.</span>}
             <Link href={`/painel/ponto?mes=${result.month}`} prefetch={false}>
               Ver mês no espelho de ponto <ArrowUpRight aria-hidden="true" size={16} />
             </Link>

@@ -461,6 +461,8 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
                             Dados da empresa
                           </Link>
                         )}
+                        {entry.updatedAt && entry.active && <Link className={styles.secondary}
+                          href={`/painel/checklist-admissao?colaborador=${encodeURIComponent(entry.id)}`} prefetch={false}>Checklist de admissão</Link>}
                         {canViewOperations && (
                           <>
                             <Link className={styles.secondary} href={`/painel/escalas${employeeQuery}`}><CalendarRange aria-hidden="true" size={16} />Ver escala</Link>
