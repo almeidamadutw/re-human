@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { getAttendanceData } from "@/features/attendance/data";
 import { ImportedAttendanceScreen } from "@/features/attendance/imported-attendance-screen";
 import { getModule } from "@/features/dashboard/modules";
+import { finalizeDocument, prepareDocument } from "@/features/documents/actions";
+import { getDocuments } from "@/features/documents/data";
+import { DocumentScreen } from "@/features/documents/document-screen";
 import { loadEmployeeDetails, saveEmployee } from "@/features/employees/actions";
 import { getEmployeeDirectory, getOwnEmployeeRecord } from "@/features/employees/data";
 import { EmployeeDirectory } from "@/features/employees/employee-directory";
@@ -38,6 +41,20 @@ export default async function PanelModulePage({ params, searchParams }: {
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "documentos" || module.slug === "meus-documentos") {
+    const documents = await getDocuments(profile);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <DocumentScreen
+          role={profile.role}
+          {...documents}
+          onPrepare={profile.role === "rh" ? prepareDocument.bind(null, profile.unitId) : undefined}
+          onFinalize={profile.role === "rh" ? finalizeDocument.bind(null, profile.unitId) : undefined}
+        />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "colaboradores") {
     const { entries, availableProfiles, error } = await getEmployeeDirectory(profile);

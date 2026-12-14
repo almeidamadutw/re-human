@@ -6,6 +6,7 @@ export type CompanySalaryPeriod = "mensal" | "quinzenal" | "semanal" | "diaria" 
 export type EmployeeVacationStatus = "pendente" | "aprovada" | "recusada" | "cancelada";
 export type EmployeeOccurrenceType = "falta" | "atraso" | "saida_antecipada" | "outro";
 export type EmployeeOccurrenceStatus = "aguardando_justificativa" | "em_analise" | "justificada" | "nao_justificada" | "cancelada";
+export type EmployeeDocumentCategory = "contrato" | "termo" | "holerite" | "comprovante" | "outro";
 
 type ProfileRow = {
   id: string;
@@ -145,6 +146,22 @@ type EmployeeOccurrenceRow = {
   cancelled_from_status: Exclude<EmployeeOccurrenceStatus, "cancelada"> | null;
 };
 
+type EmployeeDocumentRow = {
+  id: string;
+  employee_id: string;
+  object_name: string;
+  title: string;
+  category: EmployeeDocumentCategory;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+  status: "pendente" | "disponivel";
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  available_at: string | null;
+};
+
 type CompanyBenefit = { name: string; amountCents: number | null };
 type CompanySettingsData = {
   salaryCents: number | null;
@@ -226,6 +243,18 @@ export type Database = {
         Update: never;
         Relationships: [{
           foreignKeyName: "employee_occurrences_employee_id_fkey";
+          columns: ["employee_id"];
+          isOneToOne: false;
+          referencedRelation: "employee_records";
+          referencedColumns: ["id"];
+        }];
+      };
+      employee_documents: {
+        Row: EmployeeDocumentRow;
+        Insert: never;
+        Update: never;
+        Relationships: [{
+          foreignKeyName: "employee_documents_employee_id_fkey";
           columns: ["employee_id"];
           isOneToOne: false;
           referencedRelation: "employee_records";
@@ -395,6 +424,23 @@ export type Database = {
           expected_status: Exclude<EmployeeOccurrenceStatus, "cancelada">;
           request_note?: string;
         };
+        Returns: boolean;
+      };
+      create_employee_document: {
+        Args: {
+          document_id: string;
+          record_id: string;
+          request_unit_id: string;
+          document_title: string;
+          document_category: EmployeeDocumentCategory;
+          file_name: string;
+          mime_type: string;
+          size_bytes: number;
+        };
+        Returns: boolean;
+      };
+      finalize_employee_document: {
+        Args: { document_id: string; request_unit_id: string };
         Returns: boolean;
       };
     };

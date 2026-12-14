@@ -35,7 +35,7 @@ O Hub encaminha o vínculo autorizado para `/api/hub/start` e retorna a `/api/hu
 
 ## Escopo da primeira versão
 
-A tela inicial usa a mesma navegação de cards em ambos os perfis. Documentos continuam como etapa futura.
+A tela inicial usa a mesma navegação de cards em ambos os perfis.
 
 ## Colaboradores e escalas
 
@@ -66,6 +66,10 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Documentos c
 
 - Em **Ocorrências**, o RH registra faltas, atrasos, saídas antecipadas e outros casos da unidade. Pode analisar justificativas e cancelar registros com histórico.
 - Em **Minhas ocorrências**, o colaborador consulta seus registros e envia justificativas. Aplique a migração `employee_occurrences` antes de publicar as telas.
+
+## Documentos
+
+Em **Documentos**, o RH seleciona uma ficha da unidade e envia um PDF, JPG ou PNG de até 10 MiB. Em **Meus documentos**, cada colaborador pode baixar os arquivos disponíveis na própria ficha. A migração `employee_documents` configura o armazenamento privado e as permissões.
 
 ## Ponto, banco de horas e solicitações
 
