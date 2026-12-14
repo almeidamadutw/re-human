@@ -62,6 +62,11 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis. Documentos c
 - Em **Férias**, o RH pode registrar períodos para fichas da unidade, aprovar ou recusar solicitações e cancelar períodos. A tela permite filtrar por mês e situação.
 - Aplique a migração `employee_vacations` antes de publicar essas telas.
 
+## Ocorrências
+
+- Em **Ocorrências**, o RH registra faltas, atrasos, saídas antecipadas e outros casos da unidade. Pode analisar justificativas e cancelar registros com histórico.
+- Em **Minhas ocorrências**, o colaborador consulta seus registros e envia justificativas. Aplique a migração `employee_occurrences` antes de publicar as telas.
+
 ## Ponto, banco de horas e solicitações
 
 - Em **Ponto e jornada**, o RH importa o arquivo Excel `.xlsx` original do aparelho. O navegador lê a aba **Registros** sem enviar o arquivo. Na conferência, o RH vincula os códigos da planilha às pessoas da unidade ou escolhe ignorá-los e vê quantas marcações serão inseridas antes de confirmar.

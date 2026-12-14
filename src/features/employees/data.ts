@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getStaffDirectory, type Profile, type StaffMember } from "@/lib/auth/profile";
 import { getAuthClient } from "@/lib/auth/server";
 import type { Database } from "@/lib/auth/database";
@@ -9,6 +10,23 @@ const recordFields = "id, profile_id, full_name, job_title, department, admissio
 type EmployeeRow = Omit<Database["public"]["Tables"]["employee_records"]["Row"], "unit_id" | "created_at" | "created_by" | "updated_by" | "registration_number">;
 
 type Directory = { entries: EmployeeEntry[]; availableProfiles: EmployeeProfile[]; error?: string };
+
+export async function getActiveEmployeeOptions(client: SupabaseClient<Database>, profile: Profile) {
+  const employees: { id: string; name: string }[] = [];
+  const pageSize = 250;
+  let cursor: string | undefined;
+  while (true) {
+    const query = client.from("employee_records").select("id, full_name")
+      .eq("unit_id", profile.unitId).eq("active", true).order("id").limit(pageSize);
+    if (profile.role === "colaborador") query.eq("profile_id", profile.id);
+    if (cursor) query.gt("id", cursor);
+    const { data, error } = await query;
+    if (error) return null;
+    employees.push(...data.map(({ id, full_name }) => ({ id, name: full_name })));
+    if (data.length < pageSize) return employees.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    cursor = data[data.length - 1].id;
+  }
+}
 
 function toFields(row: EmployeeRow): EmployeeFields {
   return {

@@ -33,6 +33,7 @@ export type ModuleSlug =
   | "meu-ponto"
   | "minhas-solicitacoes"
   | "minhas-ferias"
+  | "minhas-ocorrencias"
   | "meu-banco-de-horas"
   | "meus-documentos"
   | "meus-dados"
@@ -64,6 +65,7 @@ const modulesByRole = {
     { slug: "meu-ponto", title: "Meu ponto", description: "Consulte seus registros de jornada.", icon: Clock3, tone: "emerald" },
     { slug: "minhas-solicitacoes", title: "Minhas solicitações", description: "Acompanhe seus pedidos e justificativas.", icon: ClipboardList, tone: "lime" },
     { slug: "minhas-ferias", title: "Minhas férias", description: "Consulte períodos e solicite férias.", icon: CalendarCheck2, tone: "emerald" },
+    { slug: "minhas-ocorrencias", title: "Minhas ocorrências", description: "Acompanhe seus registros e envie justificativas.", icon: TriangleAlert, tone: "lime" },
     { slug: "meu-banco-de-horas", title: "Meu banco de horas", description: "Veja seu saldo e suas compensações.", icon: CalendarSync, tone: "lime" },
     { slug: "meus-documentos", title: "Meus documentos", description: "Consulte seus arquivos, termos e contratos.", icon: FolderClosed, tone: "mint" },
     { slug: "meus-dados", title: "Meus dados", description: "Consulte seus dados e informações de trabalho.", icon: UserRound, tone: "mint" },

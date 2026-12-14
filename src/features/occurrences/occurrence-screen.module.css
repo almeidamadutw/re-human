@@ -1,0 +1,56 @@
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.filters > div {
+  flex: 1 1 11rem;
+  max-width: 14rem;
+}
+
+.badge[data-status="em_analise"] {
+  background: #e6eef5;
+  color: #284e66;
+}
+
+.badge[data-status="justificada"] {
+  background: #e1f3e5;
+  color: #235c43;
+}
+
+.badge[data-status="nao_justificada"] {
+  background: #f7e9e6;
+  color: #822f28;
+}
+
+.badge[data-status="cancelada"] {
+  background: #e9eeec;
+  color: #3d5149;
+}
+
+.justification {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.55rem;
+  background: var(--paper);
+}
+
+.justification dt {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.justification dd {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

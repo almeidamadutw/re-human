@@ -4,6 +4,8 @@ export type EmployeeRequestStatus = "pendente" | "aprovada" | "recusada";
 export type PointAdjustmentOperation = "adicionar" | "substituir" | "remover";
 export type CompanySalaryPeriod = "mensal" | "quinzenal" | "semanal" | "diaria" | "hora";
 export type EmployeeVacationStatus = "pendente" | "aprovada" | "recusada" | "cancelada";
+export type EmployeeOccurrenceType = "falta" | "atraso" | "saida_antecipada" | "outro";
+export type EmployeeOccurrenceStatus = "aguardando_justificativa" | "em_analise" | "justificada" | "nao_justificada" | "cancelada";
 
 type ProfileRow = {
   id: string;
@@ -117,6 +119,32 @@ type EmployeeVacationRow = {
   cancellation_note: string | null;
 };
 
+type EmployeeOccurrenceRow = {
+  id: string;
+  employee_id: string;
+  occurrence_date: string;
+  occurrence_type: EmployeeOccurrenceType;
+  minutes: number | null;
+  note: string | null;
+  status: EmployeeOccurrenceStatus;
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  justification: string | null;
+  submitted_at: string | null;
+  submitted_by: string | null;
+  submitted_by_name: string | null;
+  decision_note: string | null;
+  decided_at: string | null;
+  decided_by: string | null;
+  decided_by_name: string | null;
+  cancellation_note: string | null;
+  cancelled_at: string | null;
+  cancelled_by: string | null;
+  cancelled_by_name: string | null;
+  cancelled_from_status: Exclude<EmployeeOccurrenceStatus, "cancelada"> | null;
+};
+
 type CompanyBenefit = { name: string; amountCents: number | null };
 type CompanySettingsData = {
   salaryCents: number | null;
@@ -186,6 +214,18 @@ export type Database = {
         Update: never;
         Relationships: [{
           foreignKeyName: "employee_vacations_employee_id_fkey";
+          columns: ["employee_id"];
+          isOneToOne: false;
+          referencedRelation: "employee_records";
+          referencedColumns: ["id"];
+        }];
+      };
+      employee_occurrences: {
+        Row: EmployeeOccurrenceRow;
+        Insert: never;
+        Update: never;
+        Relationships: [{
+          foreignKeyName: "employee_occurrences_employee_id_fkey";
           columns: ["employee_id"];
           isOneToOne: false;
           referencedRelation: "employee_records";
@@ -331,6 +371,28 @@ export type Database = {
           request_unit_id: string;
           new_status: Exclude<EmployeeVacationStatus, "pendente">;
           expected_status: "pendente" | "aprovada";
+          request_note?: string;
+        };
+        Returns: boolean;
+      };
+      create_employee_occurrence: {
+        Args: {
+          request_id: string;
+          record_id: string;
+          request_unit_id: string;
+          occurs_on: string;
+          request_type: EmployeeOccurrenceType;
+          request_minutes?: number;
+          request_note?: string;
+        };
+        Returns: boolean;
+      };
+      update_employee_occurrence: {
+        Args: {
+          request_id: string;
+          request_unit_id: string;
+          new_status: Exclude<EmployeeOccurrenceStatus, "aguardando_justificativa">;
+          expected_status: Exclude<EmployeeOccurrenceStatus, "cancelada">;
           request_note?: string;
         };
         Returns: boolean;

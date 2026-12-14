@@ -7,6 +7,9 @@ import { getEmployeeDirectory, getOwnEmployeeRecord } from "@/features/employees
 import { EmployeeDirectory } from "@/features/employees/employee-directory";
 import { getHourBank } from "@/features/hour-bank/data";
 import { LiveHourBankScreen } from "@/features/hour-bank/hour-bank-screen";
+import { createOccurrence, updateOccurrence } from "@/features/occurrences/actions";
+import { getOccurrences } from "@/features/occurrences/data";
+import { OccurrenceScreen } from "@/features/occurrences/occurrence-screen";
 import { ModulePage } from "@/features/portal/module-page";
 import { SelfProfile } from "@/features/portal/self-profile";
 import { createRequest, decideRequest, recordPointAdjustment } from "@/features/requests/actions";
@@ -70,6 +73,20 @@ export default async function PanelModulePage({ params, searchParams }: {
           {...vacations}
           onCreate={createVacation.bind(null, profile.unitId)}
           onUpdate={updateVacation.bind(null, profile.unitId)}
+        />
+      </ModulePage>
+    );
+  }
+
+  if (module.slug === "ocorrencias" || module.slug === "minhas-ocorrencias") {
+    const occurrences = await getOccurrences(profile);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <OccurrenceScreen
+          role={profile.role}
+          {...occurrences}
+          onCreate={profile.role === "rh" ? createOccurrence.bind(null, profile.unitId) : undefined}
+          onUpdate={updateOccurrence.bind(null, profile.unitId)}
         />
       </ModulePage>
     );

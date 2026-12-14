@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getActiveEmployeeOptions } from "@/features/employees/data";
 import type { Database } from "@/lib/auth/database";
 import type { Profile } from "@/lib/auth/profile";
 import { getAuthClient } from "@/lib/auth/server";
@@ -8,22 +9,6 @@ import type { VacationEmployee, VacationEntry } from "./types";
 
 type VacationPage = { entries: VacationEntry[]; employees: VacationEmployee[]; ownRecordId?: string; error?: string };
 const pageLimit = 250;
-
-async function getVacationEmployees(client: SupabaseClient<Database>, profile: Profile): Promise<VacationEmployee[] | null> {
-  const employees: VacationEmployee[] = [];
-  let cursor: string | undefined;
-  while (true) {
-    const query = client.from("employee_records").select("id, full_name")
-      .eq("unit_id", profile.unitId).eq("active", true).order("id").limit(pageLimit);
-    if (profile.role === "colaborador") query.eq("profile_id", profile.id);
-    if (cursor) query.gt("id", cursor);
-    const { data, error } = await query;
-    if (error) return null;
-    employees.push(...data.map(({ id, full_name }) => ({ id, name: full_name })));
-    if (data.length < pageLimit) return employees.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
-    cursor = data[data.length - 1].id;
-  }
-}
 
 async function getVacationEntries(client: SupabaseClient<Database>, profile: Profile): Promise<VacationEntry[] | null> {
   const entries: VacationEntry[] = [];
@@ -66,7 +51,7 @@ export async function getVacations(profile: Profile): Promise<VacationPage> {
   const unavailable = { entries: [], employees: [], error: "Não foi possível carregar as férias. Atualize a página para tentar novamente." };
   const client = await getAuthClient();
   if (!client) return unavailable;
-  const [entries, employees] = await Promise.all([getVacationEntries(client, profile), getVacationEmployees(client, profile)]);
+  const [entries, employees] = await Promise.all([getVacationEntries(client, profile), getActiveEmployeeOptions(client, profile)]);
   if (!entries || !employees) return unavailable;
   return profile.role === "rh" ? { entries, employees } : { entries, employees: [], ownRecordId: employees[0]?.id };
 }
