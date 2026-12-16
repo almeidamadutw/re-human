@@ -39,6 +39,10 @@ A tela inicial usa a mesma navegação de cards em ambos os perfis.
 
 ## Colaboradores e escalas
 
+Em **Preparar equipe**, o RH escolhe a unidade, cola os nomes das novas fichas e seleciona os acessos de colaborador que já podem ser vinculados. Também pode informar os saldos iniciais de férias para uma data de referência comum. Um campo vazio mantém o saldo pendente. O valor zero é um lançamento explícito. Antes de confirmar, o RH revisa a lista da unidade. Nomes coincidentes pedem conferência individual em **Colaboradores**. A tela mostra quantos dias já têm turno no mês e abre a escala com o colaborador selecionado.
+
+Fichas administrativas arquivadas ficam fora do cadastro operacional e da contagem da equipe. O acesso de RH e as unidades autorizadas continuam definidos pelo perfil e pelo Hub.
+
 - Em **Colaboradores**, o RH busca pessoas da unidade ativa por nome, cargo ou setor, filtra pela situação cadastral e cadastra ou edita dados funcionais. A ficha inclui nome completo, cargo, setor, admissão, vínculo, gestor e carga horária semanal.
 - A ficha completa inclui dados de identificação, contato, endereço, emergência e chave Pix. Esses campos são carregados ao abrir a ficha e podem ser consultados ou editados pelo RH autorizado da unidade.
 - Cadastros podem ser feitos antes da liberação do acesso. O RH pode associar a ficha a um perfil de colaborador já disponível na mesma unidade. A gestão do acesso fica no Hub. Perfis existentes continuam na lista e podem ter seus dados complementados.

@@ -1,4 +1,5 @@
 import type { AdmissionTables, AdmissionFunctions } from "./admission-database";
+import type { SetupChange, TeamPerson } from "@/features/team-setup/types";
 import type { MonthlyClosingTables, MonthlyClosingFunctions } from "./monthly-closing-database";
 import type { ScheduleClockTables, ScheduleClockFunctions } from "./schedule-clock-database";
 import type { VacationPlanningTables, VacationPlanningFunctions } from "./vacation-planning-database";
@@ -90,6 +91,7 @@ type HourBankSources = {
 };
 
 type EmployeeRecordRow = {
+  access_only_since: string | null;
   id: string;
   unit_id: string;
   profile_id: string | null;
@@ -340,6 +342,14 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: AdmissionFunctions & MonthlyClosingFunctions & ScheduleClockFunctions & VacationPlanningFunctions & {
+      get_team_setup: {
+        Args: { request_unit_id: string; month_start: string };
+        Returns: TeamPerson[] | null;
+      };
+      initialize_employee_team: {
+        Args: { request_unit_id: string; changes: SetupChange[]; balance_date?: string };
+        Returns: { created: number; balances: number };
+      };
       process_attendance_punch_import: {
         Args: { request_unit_id: string; request_punches: AttendancePunchInput[]; commit_import: boolean };
         Returns: number;

@@ -1,0 +1,29 @@
+.period, .buttons, .links { display: flex; gap: .7rem; align-items: end; flex-wrap: wrap; }
+.period { margin-top: 1rem; }
+.field { display: grid; gap: .35rem; color: var(--navy); font-size: .88rem; font-weight: 750; }
+.field :is(input, textarea) { width: 100%; min-height: 2.65rem; padding: .55rem .7rem; font: inherit; font-weight: 500; color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: .55rem; }
+.field textarea { resize: vertical; }
+.field input[type="number"] { max-width: 11rem; }
+.field input:disabled { background: #f4f6f5; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem,100%),1fr)); gap: .65rem; margin: 1rem 0 0; }
+.counts > div { padding: .7rem .8rem; border-radius: .7rem; background: var(--brand-tint); }
+.counts dt, .identity span, .editor small { color: var(--muted); font-size: .84rem; }
+.counts dd { margin: .25rem 0 0; color: var(--navy); font-size: 1.5rem; font-weight: 800; }
+.editor, .review { border: 0; margin: 1rem 0 0; padding: 0; min-width: 0; display: grid; gap: .8rem; }
+.editor > input, .editor > button, .editor > .field:has(input[type="date"]) { justify-self: start; }
+.primary, .secondary { padding: .6rem .9rem; min-height: 2.65rem; border-radius: .6rem; font: inherit; font-weight: 750; cursor: pointer; }
+.primary { color: white; background: var(--accent); border: 1px solid var(--accent); }
+.secondary { color: var(--accent); background: white; border: 1px solid var(--line); }
+.editor:disabled button, .primary:disabled, .secondary:disabled { opacity: .55; cursor: default; }
+.rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .65rem; }
+.row { display: grid; gap: .6rem; padding: .9rem; border: 1px solid var(--line); border-radius: .75rem; overflow-wrap: anywhere; }
+.identity { display: grid; gap: .15rem; }
+.links { font-size: .85rem; gap: .35rem 1rem; }
+.links a, .linkButton { color: var(--accent); font-weight: 750; }
+.linkButton { cursor: pointer; border: 0; padding: .2rem 0; background: transparent; text-decoration: underline; justify-self: start; }
+.check { display: flex; gap: .45rem; align-items: center; font-size: .9rem; }
+.check input { accent-color: var(--accent); }
+p.success { color: var(--accent); font-weight: 750; }
+p.error { color: #9c292d; font-weight: 700; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+@media (min-width: 38rem) { .row:has(.identity) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .row .links, .row .check { grid-column: 1 / -1; } }

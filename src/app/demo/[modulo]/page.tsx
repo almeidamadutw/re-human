@@ -11,6 +11,7 @@ import { RecruitmentScreen } from "@/features/recruitment/recruitment-screen";
 import { ReportScreen } from "@/features/reports/report-screen";
 import { ShiftScreen } from "@/features/shifts/shift-screen";
 import { getShiftPeriod } from "@/features/shifts/validation";
+import { TeamSetupScreen } from "@/features/team-setup/team-setup-screen";
 
 export default async function DemoModulePage({
   params,
@@ -30,6 +31,19 @@ export default async function DemoModulePage({
   const profile = getDemoProfile(perfil);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "preparar-equipe") {
+    const { month } = getShiftPeriod(mes);
+    return <ModulePage module={module} profile={profile} staff={demoStaff} preview>
+      <TeamSetupScreen key={month} month={month} unitName={profile.unitName} preview people={[
+        { recordId: null, profileId: "00000000-0000-4000-8000-000000000212", name: "Isabela Duarte", profileActive: true,
+          department: null, needsLinkReview: false, openingDays: null, referenceDate: null, shiftDays: 1 },
+        { recordId: "00000000-0000-4000-8000-000000000310", profileId: "00000000-0000-4000-8000-000000000210",
+          name: "Marina Torres", profileActive: true, department: "Recepção", needsLinkReview: false,
+          openingDays: null, referenceDate: null, shiftDays: 2 },
+      ]} />
+    </ModulePage>;
+  }
 
   if (module.slug === "fechamento-do-ponto" || module.slug === "meu-espelho-de-ponto") {
     const month = demoClosingMonth(mes, getShiftPeriod(undefined).month);

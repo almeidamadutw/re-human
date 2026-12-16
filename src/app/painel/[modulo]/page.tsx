@@ -43,6 +43,9 @@ import { createVacation, saveVacationBalance, updateVacation } from "@/features/
 import { getVacations } from "@/features/vacations/data";
 import { VacationScreen } from "@/features/vacations/vacation-screen";
 import { getStaffDirectory, requireProfile } from "@/lib/auth/profile";
+import { initializeTeam } from "@/features/team-setup/actions";
+import { getTeamSetup } from "@/features/team-setup/data";
+import { TeamSetupScreen } from "@/features/team-setup/team-setup-screen";
 
 export default async function PanelModulePage({ params, searchParams }: {
   params: Promise<{ modulo: string }>;
@@ -57,6 +60,17 @@ export default async function PanelModulePage({ params, searchParams }: {
   const { mes, colaborador } = query;
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  if (module.slug === "preparar-equipe") {
+    const { month } = getShiftPeriod(mes);
+    const data = await getTeamSetup(profile, month);
+    return (
+      <ModulePage module={module} profile={profile} staff={[]}>
+        <TeamSetupScreen key={profile.unitId + month} {...data} month={month} unitName={profile.unitName}
+          onConfirm={initializeTeam.bind(null, profile.unitId)} />
+      </ModulePage>
+    );
+  }
 
   if (module.slug === "checklist-admissao" || module.slug === "minha-admissao") {
     const admission = await getAdmission(profile, typeof colaborador === "string" ? colaborador : undefined);
@@ -137,6 +151,8 @@ export default async function PanelModulePage({ params, searchParams }: {
     return (
       <ModulePage module={module} profile={profile} staff={[]}>
         <EmployeeDirectory
+          key={profile.unitId + (typeof colaborador === "string" ? colaborador : "")}
+          initialEntryId={typeof colaborador === "string" ? colaborador : undefined}
           entries={entries}
           availableProfiles={availableProfiles}
           unitName={profile.unitName}
@@ -272,7 +288,7 @@ export default async function PanelModulePage({ params, searchParams }: {
   return (
     <ModulePage module={module} profile={profile} staff={staff}>
       {recurring && (
-        <RecurringShifts key={profile.unitId} {...recurring} month={month} members={members}
+        <RecurringShifts key={profile.unitId} {...recurring} month={month} members={members} selectedEmployeeId={selectedEmployeeId}
           save={saveRecurringTemplate.bind(null, profile.unitId)} process={processRecurringShifts.bind(null, profile.unitId)} />
       )}
       <ShiftScreen

@@ -21,6 +21,7 @@ export type Role = "rh" | "colaborador";
 export type ModuleSlug =
   | "aprovacoes"
   | "colaboradores"
+  | "preparar-equipe"
   | "escalas"
   | "ferias"
   | "ponto"
@@ -56,6 +57,7 @@ const modulesByRole = {
     { slug: "aprovacoes", title: "Aprovações", description: "Confira as solicitações da equipe.", icon: ClipboardCheck, tone: "forest" },
     { slug: "colaboradores", title: "Colaboradores", description: "Consulte o cadastro da equipe.", icon: UsersRound, tone: "emerald" },
     { slug: "escalas", title: "Escalas", description: "Organize turnos, horários e intervalos.", icon: CalendarRange, tone: "lime" },
+    { slug: "preparar-equipe", title: "Preparar equipe", description: "Cadastre pessoas em lote, informe saldos iniciais de férias e confira a escala do mês.", icon: ClipboardList, tone: "mint" },
     { slug: "ferias", title: "Férias", description: "Acompanhe períodos e solicitações.", icon: CalendarDays, tone: "emerald" },
     { slug: "ponto", title: "Ponto e jornada", description: "Confira registros e ajustes de jornada.", icon: Clock3, tone: "mint" },
     { slug: "fechamento-do-ponto", title: "Fechamento do ponto", description: "Revise a competência e feche o espelho de cada colaborador.", icon: CalendarCheck2, tone: "emerald" },

@@ -11,15 +11,18 @@ import styles from "./recurring-shifts.module.css";
 type SaveTemplate = (draft: TemplateDraft) => Promise<{ ok: true; template: ShiftTemplate } | { ok: false; error: string }>;
 type BatchAction = (batch: RecurringBatch, commit: boolean) => Promise<{ ok: true; counts: RecurringCounts } | { ok: false; error: string }>;
 const week = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
+const presetNames = { "08:00": "5x2 · 08h às 18h", "08:30": "5x2 · 08h30 às 18h", manual: "" } as const;
+type Preset = keyof typeof presetNames;
 const times = [
   ["startsAt", "Entrada"], ["breakStartsAt", "Início do intervalo"], ["breakEndsAt", "Fim do intervalo"], ["endsAt", "Saída"],
 ] as const;
 
-function TemplateEditor({ initial, save, saved, cancel }: {
-  initial?: ShiftTemplate; save: SaveTemplate; saved: (template: ShiftTemplate) => void; cancel: () => void;
+function TemplateEditor({ initial, preset, save, saved, cancel }: {
+  initial?: ShiftTemplate; preset: Preset; save: SaveTemplate; saved: (template: ShiftTemplate) => void; cancel: () => void;
 }) {
   const [selected, setSelected] = useState<number[]>(initial ? initial.days.map(d => d.weekday) : [1, 2, 3, 4, 5]);
-  const [suggestion, setSuggestion] = useState("08:00");
+  const [suggestion, setSuggestion] = useState<Preset>(preset);
+  const [name, setName] = useState(initial?.name ?? presetNames[preset]);
   const [exceptionDay, setExceptionDay] = useState(5);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -57,10 +60,14 @@ function TemplateEditor({ initial, save, saved, cancel }: {
   return <form method="post" onSubmit={submit}>
     <fieldset className={styles.fields} disabled={busy}>
       <legend>{initial ? "Editar modelo 5x2" : "Novo modelo 5x2"}</legend>
-      <label className={base.field}>Nome do modelo<input name="name" autoFocus defaultValue={initial?.name} maxLength={80} required /></label>
+      <label className={base.field}>Nome do modelo<input name="name" autoFocus value={name} onChange={e => setName(e.target.value)} maxLength={100} required /></label>
       {!initial && <div className={styles.range}>
         <label className={base.field}>Preencher horários a partir de
-          <select value={suggestion} onChange={e => setSuggestion(e.target.value)}>
+          <select value={suggestion} onChange={e => {
+            const next = e.target.value as Preset;
+            if (name === presetNames[suggestion]) setName(presetNames[next]);
+            setSuggestion(next);
+          }}>
             <option value="08:00">08h às 18h · intervalo de 1h30, um dia com 2h</option>
             <option value="08:30">08h30 às 18h · um dia às 09h, intervalo de 1h</option>
             <option value="manual">Preenchimento manual</option>
@@ -98,8 +105,8 @@ function TemplateEditor({ initial, save, saved, cancel }: {
   </form>;
 }
 
-function TemplateApplication({ template, members, month, process, applied }: {
-  template: ShiftTemplate; members: ShiftMember[]; month: string; process: BatchAction; applied: () => void;
+function TemplateApplication({ template, members, month, selectedEmployeeId, process, applied }: {
+  template: ShiftTemplate; members: ShiftMember[]; month: string; selectedEmployeeId?: string; process: BatchAction; applied: () => void;
 }) {
   const { start, end } = getMonthRange(month);
   const last = new Date(Date.parse(end) - 86400000).toISOString().slice(0, 10);
@@ -142,7 +149,7 @@ function TemplateApplication({ template, members, month, process, applied }: {
         <label className={base.field}>Data final<input type="date" name="end" defaultValue={last} required /></label>
       </div>
       <fieldset className={base.timeGroup}><legend>Colaboradores</legend>
-        {members.map(m => <label key={m.id} className={styles.check}><input type="checkbox" name="person" value={m.id} />{m.fullName}</label>)}
+        {members.map(m => <label key={m.id} className={styles.check}><input type="checkbox" name="person" value={m.id} defaultChecked={m.id === selectedEmployeeId} />{m.fullName}</label>)}
       </fieldset>
       <div className={base.actions}><label className={base.field}>Data a pular<input type="date" value={additionalDate} onChange={event => setAdditionalDate(event.target.value)} /></label>
         <button className={base.secondary} type="button" disabled={!additionalDate} onClick={() => {
@@ -162,12 +169,13 @@ function TemplateApplication({ template, members, month, process, applied }: {
   </form>;
 }
 
-export function RecurringShifts({ templates, templateError, members, month, save, process }: {
-  templates: ShiftTemplate[]; templateError?: string; members: ShiftMember[]; month: string; save: SaveTemplate; process: BatchAction;
+export function RecurringShifts({ templates, templateError, members, month, selectedEmployeeId, save, process }: {
+  templates: ShiftTemplate[]; templateError?: string; members: ShiftMember[]; month: string; selectedEmployeeId?: string; save: SaveTemplate; process: BatchAction;
 }) {
   const router = useRouter();
   const [interactive, setInteractive] = useState(false);
   const [editor, setEditor] = useState<"new" | "edit" | null>(null);
+  const [preset, setPreset] = useState<Preset>("08:00");
   const [selectedId, setSelectedId] = useState("");
   const [savedName, setSavedName] = useState("");
   const [lastSaved, setLastSaved] = useState<ShiftTemplate>();
@@ -184,10 +192,10 @@ export function RecurringShifts({ templates, templateError, members, month, save
       <div className={base.actions}>
         {options.length > 0 && <label className={base.field}>Modelo 5x2<select disabled={Boolean(editor)} value={selected?.id ?? ""} onChange={e => { setSelectedId(e.target.value); setSavedName(""); }}>
           {options.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
-        {!editor && <><button className={base.secondary} disabled={!interactive} onClick={() => { setEditor("new"); setSavedName(""); }}>Novo modelo</button>
+        {!editor && <><button className={base.secondary} disabled={!interactive} onClick={() => { setEditor("new"); setPreset("08:00"); setSavedName(""); }}>Novo modelo</button>
           {selected && <button className={base.secondary} disabled={!interactive} onClick={() => { setEditor("edit"); setSavedName(""); }}>Editar modelo</button>}</>}
       </div>
-      {editor ? <TemplateEditor key={editor + selected?.id} initial={editor === "edit" ? selected : undefined} save={save}
+      {editor ? <TemplateEditor key={editor + selected?.id} preset={preset} initial={editor === "edit" ? selected : undefined} save={save}
         saved={t => { setLastSaved(t); setSelectedId(t.id); setEditor(null); setSavedName(t.name); router.refresh(); }} cancel={() => setEditor(null)} /> : <>
         {savedName && <p role="status">Modelo salvo: {savedName}.</p>}
         {selected && <>
@@ -195,11 +203,15 @@ export function RecurringShifts({ templates, templateError, members, month, save
             <strong>{week[day.weekday - 1]}</strong> {day.startsAt.slice(0, 5)}–{day.endsAt.slice(0, 5)}
             {day.breakStartsAt && day.breakEndsAt && <> · intervalo {day.breakStartsAt.slice(0, 5)}–{day.breakEndsAt.slice(0, 5)}</>}
           </li>)}</ul>
-          {active.length > 0 && interactive ? <TemplateApplication key={selected.id + selected.updatedAt + month}
-            template={selected} members={active} month={month} process={process} applied={() => router.refresh()} /> :
+          {active.length > 0 && interactive ? <TemplateApplication key={selected.id + selected.updatedAt + month + (selectedEmployeeId ?? "")}
+            template={selected} members={active} month={month} selectedEmployeeId={selectedEmployeeId} process={process} applied={() => router.refresh()} /> :
             active.length === 0 && <p className={base.muted}>Vincule um colaborador ativo para aplicar este modelo.</p>}
         </>}
-        {!selected && <p className={base.muted}>Crie um modelo com os horários dos cinco dias trabalhados.</p>}
+        {!selected && <div className={base.actions}>{(["08:00", "08:30"] as const).map(value => (
+          <button key={value} type="button" className={base.secondary} disabled={!interactive} onClick={() => {
+            setPreset(value); setEditor("new"); setSavedName("");
+          }}>Preparar {presetNames[value]}</button>
+        ))}</div>}
       </>}
     </>}
   </section>;

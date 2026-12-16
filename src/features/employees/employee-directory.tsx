@@ -21,6 +21,7 @@ import {
 import styles from "./employee-directory.module.css";
 
 type Props = {
+  initialEntryId?: string;
   entries: EmployeeEntry[];
   availableProfiles: EmployeeProfile[];
   unitName: string;
@@ -258,7 +259,7 @@ function EmployeeEditor({ entry, initialDetails, latestEntry, availableProfiles,
   return (
     <section className={styles.editor} aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{entry ? (entry.updatedAt ? "Editar cadastro" : "Completar cadastro") : "Cadastrar colaborador"}</h3>
-      <form onSubmit={submit} autoComplete="off">
+      <form method="post" onSubmit={submit} autoComplete="off">
         <fieldset className={`${styles.editorFields} ${styles.editorGroup}`} disabled={busy}>
           <legend>Cadastro na unidade</legend>
           {textFields.map(({ key, label }) => (
@@ -345,13 +346,13 @@ function EmployeeEditor({ entry, initialDetails, latestEntry, availableProfiles,
   );
 }
 
-export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave, onLoadDetails, error }: Props) {
+export function EmployeeDirectory({ entries, availableProfiles, unitName, initialEntryId, onSave, onLoadDetails, error }: Props) {
   const router = useRouter();
   const id = useId();
   const createButton = useRef<HTMLButtonElement>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<Status>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(entries.find(entry => entry.id === initialEntryId)?.id ?? null);
   const [editor, setEditor] = useState<OpenEditor | null>(null);
   const [message, setMessage] = useState("");
   const term = normalize(search);
@@ -385,6 +386,7 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
     <section className={layout.panel} aria-labelledby={`${id}-title`}>
       <div className={styles.heading}>
         <h2 id={`${id}-title`}>Pessoas da unidade</h2>
+        <Link href="/painel/preparar-equipe" className={styles.secondary} prefetch={false}>Preparar equipe</Link>
         <button ref={createButton} type="button" className={styles.primary} disabled={Boolean(editor) || Boolean(error)} onClick={() => open(null)}>
           <Plus aria-hidden="true" size={17} />
           Novo colaborador
@@ -432,7 +434,7 @@ export function EmployeeDirectory({ entries, availableProfiles, unitName, onSave
             const employeeQuery = `?colaborador=${encodeURIComponent(entry.profileId ?? "")}`;
             return (
               <li key={entry.id}>
-                <details className={people.person} name={id} onToggle={(event) => {
+                <details className={people.person} name={id} open={entry.id === expandedId} onToggle={(event) => {
                   const isOpen = event.currentTarget.open;
                   setExpandedId((current) => isOpen ? entry.id : (current === entry.id ? null : current));
                 }}>

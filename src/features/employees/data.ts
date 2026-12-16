@@ -7,7 +7,7 @@ import type { Database } from "@/lib/auth/database";
 import type { EmployeeEntry, EmployeeFields, EmployeeProfile } from "./types";
 
 const recordFields = "id, profile_id, full_name, job_title, department, admission_date, employment_type, supervisor_name, weekly_minutes, active, updated_at";
-type EmployeeRow = Omit<Database["public"]["Tables"]["employee_records"]["Row"], "unit_id" | "created_at" | "created_by" | "updated_by" | "registration_number">;
+type EmployeeRow = Omit<Database["public"]["Tables"]["employee_records"]["Row"], "unit_id" | "created_at" | "created_by" | "updated_by" | "registration_number" | "access_only_since">;
 
 type Directory = { entries: EmployeeEntry[]; availableProfiles: EmployeeProfile[]; error?: string };
 
