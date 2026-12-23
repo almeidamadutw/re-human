@@ -21,6 +21,7 @@ import { VacationBalances, VacationCalendar } from "./vacation-planning";
 import styles from "./vacation-screen.module.css";
 
 type Props = {
+  preview?: boolean;
   role: "rh" | "colaborador";
   entries: VacationEntry[];
   employees: VacationEmployee[];
@@ -348,7 +349,7 @@ function VacationList({ role, entries, disabled, onUpdate, onResult }: Pick<Prop
   );
 }
 
-export function VacationScreen({ role, entries, employees, balances = [], today, ownRecordId, error, onCreate, onUpdate, onSaveBalance }: Props) {
+export function VacationScreen({ preview = false, role, entries, employees, balances = [], today, ownRecordId, error, onCreate, onUpdate, onSaveBalance }: Props) {
   const router = useRouter();
   const [hydrated, setHydrated] = useState(false);
   const [refreshing, startRefreshing] = useTransition();
@@ -359,7 +360,7 @@ export function VacationScreen({ role, entries, employees, balances = [], today,
 
   function showResult(result: VacationResult) {
     setMessage(result.ok || result.refresh ? result.message : "");
-    if (result.ok || result.refresh) startRefreshing(() => router.refresh());
+    if (!preview && (result.ok || result.refresh)) startRefreshing(() => router.refresh());
   }
 
   return (

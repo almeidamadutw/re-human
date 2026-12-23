@@ -16,6 +16,7 @@ type Panel = "menu" | "notificacoes";
 type HeaderProps = {
   homeHref: string;
   preview: boolean;
+  supportBeta?: boolean;
   hubHref?: string;
   signOutAction?: () => Promise<void>;
   pendingHref?: string;
@@ -23,7 +24,7 @@ type HeaderProps = {
   noticesIncomplete?: boolean;
 };
 
-export function DashboardHeader({ homeHref, preview, hubHref, signOutAction, pendingHref, notices = [], noticesIncomplete }: HeaderProps) {
+export function DashboardHeader({ supportBeta, homeHref, preview, hubHref, signOutAction, pendingHref, notices = [], noticesIncomplete }: HeaderProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +86,7 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction, pen
                 <button type="submit"><LogOut aria-hidden size={17} /> Sair</button>
               </form>
             )}
-            {preview && (
+            {preview && !supportBeta && (
               <Link href="/" onClick={() => setPanel(null)}>
                 <LogIn aria-hidden size={17} /> Voltar para o login
               </Link>

@@ -592,3 +592,16 @@
     transition: none;
   }
 }
+
+.betaLink {
+  display: inline-flex;
+  align-items: center;
+  padding: .55rem .95rem;
+  border-radius: 999px;
+  font-size: .85rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: white;
+  background: var(--accent);
+}
+.betaLink:hover { background: var(--navy); }

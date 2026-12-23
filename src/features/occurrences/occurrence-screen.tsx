@@ -18,6 +18,7 @@ import {
 import styles from "./occurrence-screen.module.css";
 
 type Props = {
+  preview?: boolean;
   role: "rh" | "colaborador";
   entries: OccurrenceEntry[];
   employees: OccurrenceEmployee[];
@@ -378,14 +379,14 @@ function OccurrenceList({ role, entries, disabled, onUpdate, onResult }: Pick<Pr
   );
 }
 
-export function OccurrenceScreen({ role, entries, employees, error, onCreate, onUpdate }: Props) {
+export function OccurrenceScreen({ preview = false, role, entries, employees, error, onCreate, onUpdate }: Props) {
   const router = useRouter();
   const [refreshing, startRefreshing] = useTransition();
   const [message, setMessage] = useState("");
 
   function showResult(result: OccurrenceResult) {
     setMessage(result.ok || result.refresh ? result.message : "");
-    if (result.ok || result.refresh) startRefreshing(() => router.refresh());
+    if (!preview && (result.ok || result.refresh)) startRefreshing(() => router.refresh());
   }
 
   return (

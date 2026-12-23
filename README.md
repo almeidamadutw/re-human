@@ -117,3 +117,11 @@ A marca completa aparece no login. Os painéis usam o globo da marca ao lado do 
 npm run build
 npm run typecheck
 ```
+
+## Modo beta e Métricas
+
+A opção **Modo beta** fica no início do painel para quem tem suporte ativo no HUB. Alterne entre RH e Colaborador para testar as abas com dados fictícios. As permissões da conta real continuam iguais. Em demonstração, alguns módulos mostram prévias de leitura. A simulação de documentos exibe os metadados do arquivo escolhido sem enviá-lo. Use apenas dados de teste.
+
+A partir da migração de Métricas, operações confirmadas em sessões ativas do HUB são contabilizadas por responsável, unidade, tipo de ação e dia de São Paulo. Várias linhas da mesma operação, como uma importação de ponto, contam uma vez por tipo e unidade na transação. O histórico anterior não é reconstruído. A consulta agregada requer a credencial do conector do HUB.
+
+Para validar o banco localmente, configure PGLITE_MODULE com o caminho de pglite/dist/index.js e execute `node tests/run-hub-metrics.mjs`.

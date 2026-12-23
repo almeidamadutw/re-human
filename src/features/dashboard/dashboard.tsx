@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { hasSupportBeta } from "@/lib/auth/support-beta";
 import { ArrowUpRight, MapPin } from "lucide-react";
 import Link from "next/link";
 import type { UnitOption } from "@/lib/auth/profile";
@@ -14,6 +16,8 @@ type DashboardProps = {
   role: Role;
   name: string;
   preview?: boolean;
+  supportBeta?: boolean;
+  subject?: string;
   unit?: string;
   unitId?: string;
   unitOptions?: UnitOption[];
@@ -93,7 +97,16 @@ function UnitPending({ units, preview }: { units: DashboardUnitPending[]; previe
   );
 }
 
-export function Dashboard({ role, name, preview = false, unit, unitId, unitOptions, hubHref, signOutAction, activity }: DashboardProps) {
+async function SupportBetaLink({ subject }: { subject: string }) {
+  return await hasSupportBeta(subject) ? (
+    <div className={styles.previewBar}>
+      <span className={styles.previewText}>Suporte · Teste com dados fictícios</span>
+      <Link href="/demo?perfil=rh" prefetch={false} className={styles.betaLink}>Modo beta</Link>
+    </div>
+  ) : null;
+}
+
+export function Dashboard({ subject, supportBeta, role, name, preview = false, unit, unitId, unitOptions, hubHref, signOutAction, activity }: DashboardProps) {
   const modules = getModules(role);
   const homeHref = preview ? `/demo?perfil=${role}` : "/painel";
   const firstName = name.trim().split(/\s+/, 1)[0];
@@ -108,6 +121,7 @@ export function Dashboard({ role, name, preview = false, unit, unitId, unitOptio
       <DashboardHeader
         homeHref={homeHref}
         preview={preview}
+        supportBeta={supportBeta}
         hubHref={hubHref}
         signOutAction={signOutAction}
         pendingHref={activity?.pending?.length ? `${homeHref}#pendencias` : undefined}
@@ -115,9 +129,11 @@ export function Dashboard({ role, name, preview = false, unit, unitId, unitOptio
         noticesIncomplete={activity?.noticesIncomplete}
       />
       <main className={styles.main} id="conteudo" tabIndex={-1}>
+        {subject && !preview && <Suspense fallback={null}><SupportBetaLink subject={subject} /></Suspense>}
         {preview && (
           <div className={styles.previewBar}>
-            <span className={styles.previewText}>Demonstração</span>
+            <span className={styles.previewText}>{supportBeta ? "Modo beta · Dados fictícios" : "Demonstração"}</span>
+            {supportBeta && <Link href="/painel" prefetch={false} className={styles.betaLink}>Sair do modo beta</Link>}
             <nav aria-label="Perfil da demonstração" className={styles.previewSwitch}>
               <Link aria-current={role === "rh" ? "page" : undefined} href="/demo?perfil=rh">RH</Link>
               <Link aria-current={role === "colaborador" ? "page" : undefined} href="/demo?perfil=colaborador">Colaborador</Link>
