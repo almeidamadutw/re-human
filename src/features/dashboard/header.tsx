@@ -29,7 +29,7 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction, pen
   const menuRef = useRef<HTMLButtonElement>(null);
   const notificationRef = useRef<HTMLButtonElement>(null);
   const support = new URL(supportHref);
-  const hubSupportHref = hubHref ? new URL(support.pathname + support.search, hubHref).href : support.href;
+  const hubSupportHref = hubHref ? new URL(support.pathname + support.search, hubHref).href : undefined;
 
   useEffect(() => {
     if (!panel) return;
@@ -77,7 +77,7 @@ export function DashboardHeader({ homeHref, preview, hubHref, signOutAction, pen
             <Link href={`${homeHref}#areas`} onClick={() => setPanel(null)}>
               <LayoutGrid aria-hidden size={17} /> Áreas do painel
             </Link>
-            {!preview && <HubLink href={hubSupportHref} hubAction="support" onClick={() => setPanel(null)}>
+            {!preview && hubSupportHref && <HubLink href={hubSupportHref} hubAction="support" onClick={() => setPanel(null)}>
               <Headphones aria-hidden size={17} /> Abrir chamado no Hub
             </HubLink>}
             {signOutAction && (

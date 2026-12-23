@@ -8,6 +8,7 @@ import { HourBankScreen } from "@/features/hour-bank/hour-bank-screen";
 import { DemoRequestScreen } from "@/features/requests/request-screen";
 import { isRequestDate, isRequestIntent } from "@/features/requests/types";
 import { getShiftPeriod } from "@/features/shifts/validation";
+import { isEmbeddedHubSession } from "@/lib/auth/hub";
 import { hubUrl } from "@/lib/auth/hub-config";
 import { HubLink } from "@/features/dashboard/hub-links";
 import type { Profile, StaffMember } from "@/lib/auth/profile";
@@ -55,8 +56,9 @@ function ModuleContent({ module, profile, staff, preview = false, query }: Omit<
   }
 }
 
-export function ModulePage({ children, ...props }: Props) {
+export async function ModulePage({ children, ...props }: Props) {
   const { module, profile, preview } = props;
+  const showHubLink = !preview && !(await isEmbeddedHubSession());
   const home = preview ? `/demo?perfil=${profile.role}` : "/painel";
   const units = !preview && profile.role === "rh" ? profile.unitOptions : undefined;
 
@@ -66,7 +68,7 @@ export function ModulePage({ children, ...props }: Props) {
         <Link href={home} className={styles.back}><ArrowLeft size={18} /> Início</Link>
         {preview && <span className={styles.tag}>Demonstração · dados fictícios</span>}
         {units && units.length > 1 && <UnitSelector activeUnitId={profile.unitId} units={units} module={module.slug} />}
-        {!preview && <HubLink href={hubUrl("/espaco/").href} className={styles.back}>Voltar ao Hub</HubLink>}
+        {showHubLink && <HubLink href={hubUrl("/espaco/").href} className={styles.back}>Voltar ao Hub</HubLink>}
       </div>
       <header className={styles.heading}>
         <p>{profile.unitName} <span aria-hidden="true">/</span> {profile.role === "rh" ? "Gestão de RH" : "Meu RH"}</p>
