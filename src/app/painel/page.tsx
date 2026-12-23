@@ -24,8 +24,8 @@ export default async function PanelPage() {
         unitId={profile.unitId}
         unitOptions={profile.unitOptions}
         activity={activity}
-        hubHref={hub.href}
-        signOutAction={signOutAction}
+        hubHref={embedded ? undefined : hub.href}
+        signOutAction={embedded ? undefined : signOutAction}
       />
     </>
   );
