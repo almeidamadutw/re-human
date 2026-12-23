@@ -23,6 +23,7 @@ import {
 import styles from "./document-screen.module.css";
 
 type Props = {
+  preview?: boolean;
   role: "rh" | "colaborador";
   entries: DocumentEntry[];
   employees: DocumentEmployee[];
@@ -207,7 +208,7 @@ function DocumentUploadForm({ employees, disabled, onPrepare, onFinalize, onComp
   );
 }
 
-function DocumentList({ role, entries, employees, refreshing }: Pick<Props, "role" | "entries" | "employees"> & { refreshing: boolean }) {
+function DocumentList({ role, entries, employees, refreshing, preview }: Pick<Props, "role" | "entries" | "employees" | "preview"> & { refreshing: boolean }) {
   const id = useId();
   const [category, setCategory] = useState<DocumentCategory | "todas">("todas");
   const [employeeId, setEmployeeId] = useState("");
@@ -262,9 +263,9 @@ function DocumentList({ role, entries, employees, refreshing }: Pick<Props, "rol
                   Disponibilizado em <time dateTime={entry.availableAt}>{formatRequestEvent(entry.availableAt)}</time>{role === "rh" && <> por {entry.createdByName}</>}
                 </p>
                 <div className={common.actions}>
-                  <a className={`${common.secondary} ${styles.download}`} href={`/painel/documentos/arquivo/${encodeURIComponent(entry.id)}`}>
+                  {preview ? <span>Arquivo simulado</span> : <a className={`${common.secondary} ${styles.download}`} href={`/painel/documentos/arquivo/${encodeURIComponent(entry.id)}`}>
                     <Download size={17} aria-hidden="true" /> Baixar arquivo
-                  </a>
+                  </a>}
                 </div>
               </article>
             </li>
@@ -275,24 +276,25 @@ function DocumentList({ role, entries, employees, refreshing }: Pick<Props, "rol
   );
 }
 
-export function DocumentScreen({ role, entries, employees, error, onPrepare, onFinalize }: Props) {
+export function DocumentScreen({ preview = false, role, entries, employees, error, onPrepare, onFinalize }: Props) {
   const router = useRouter();
   const [refreshing, startRefreshing] = useTransition();
   const [message, setMessage] = useState("");
 
   function showResult(result: string) {
     setMessage(result);
-    startRefreshing(() => router.refresh());
+    if (!preview) startRefreshing(() => router.refresh());
   }
 
   return (
     <>
       {error && <p role="alert" className={common.storageError}>{error}</p>}
+      {preview && <p>Use apenas arquivos fictícios. O teste fica nesta tela e não envia o arquivo.</p>}
       {role === "rh" && onPrepare && onFinalize && (
         <DocumentUploadForm employees={employees} disabled={refreshing || Boolean(error)} onPrepare={onPrepare} onFinalize={onFinalize} onComplete={showResult} />
       )}
       <div className={common.feedback} role="status">{message && <p>{message}</p>}</div>
-      {!error && <DocumentList role={role} entries={entries} employees={employees} refreshing={refreshing} />}
+      {!error && <DocumentList preview={preview} role={role} entries={entries} employees={employees} refreshing={refreshing} />}
     </>
   );
 }

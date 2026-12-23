@@ -18,6 +18,7 @@ export default async function PanelPage() {
     <>
       {embedded && <HubFrameStatus origin={hub.origin} action="ready" />}
       <Dashboard
+        subject={profile.id}
         role={profile.role}
         name={profile.fullName}
         unit={profile.unitName}

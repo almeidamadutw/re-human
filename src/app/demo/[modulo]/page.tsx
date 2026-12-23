@@ -1,3 +1,4 @@
+import { authorizeDemo } from "@/lib/auth/support-beta";
 import { notFound } from "next/navigation";
 import { AdmissionScreen } from "@/features/admission/admission-screen";
 import { getModule } from "@/features/dashboard/modules";
@@ -6,6 +7,7 @@ import { demoStaff, getDemoProfile, getDemoShifts } from "@/features/portal/demo
 import { getDemoRecruitment } from "@/features/portal/demo-recruitment";
 import { getDemoReport } from "@/features/portal/demo-report";
 import { demoClosingMonth, getDemoAdmission, getDemoClosing } from "@/features/portal/demo-rh-operations";
+import { DemoDocuments, DemoOccurrences, DemoVacations } from "@/features/portal/demo-team";
 import { ModulePage } from "@/features/portal/module-page";
 import { RecruitmentScreen } from "@/features/recruitment/recruitment-screen";
 import { ReportScreen } from "@/features/reports/report-screen";
@@ -26,11 +28,22 @@ export default async function DemoModulePage({
     data?: string | string[];
   }>;
 }) {
+  await authorizeDemo();
   const [{ modulo }, query] = await Promise.all([params, searchParams]);
   const { perfil, mes, colaborador } = query;
   const profile = getDemoProfile(perfil);
   const module = getModule(profile.role, modulo);
   if (!module) notFound();
+
+  const { today } = getShiftPeriod(undefined);
+  const TeamScreen = module.slug === "ferias" || module.slug === "minhas-ferias" ? DemoVacations
+    : module.slug === "ocorrencias" || module.slug === "minhas-ocorrencias" ? DemoOccurrences
+    : module.slug === "documentos" || module.slug === "meus-documentos" ? DemoDocuments : null;
+  if (TeamScreen) {
+    return <ModulePage module={module} profile={profile} staff={demoStaff} preview>
+      <TeamScreen key={module.slug} role={profile.role} today={today} />
+    </ModulePage>;
+  }
 
   if (module.slug === "preparar-equipe") {
     const { month } = getShiftPeriod(mes);
@@ -87,7 +100,7 @@ export default async function DemoModulePage({
   const selectedEmployeeId = profile.role === "rh"
     ? members.find((member) => member.id === colaborador)?.id
     : profile.id;
-  const { month, today } = getShiftPeriod(mes);
+  const { month } = getShiftPeriod(mes);
   const demoShifts = getDemoShifts(month);
 
   return (
