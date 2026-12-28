@@ -28,7 +28,7 @@ test('Métricas · somente a autora da operação e sua unidade', async t => {
     insert into hub_legacy_directory.credentials values ('re-human',encode(sha256(convert_to(repeat('a',43),'UTF8')),'hex'));
   `);
   const migrate = async file => db.exec(await readFile(new URL(file, root), 'utf8'));
-  const migration = '20261223142138_hub_team_metrics.sql';
+  const migration = '20261228135000_hub_hr_activity.sql';
   for (const file of (await readdir(root)).sort()) if (file <= migration) await migrate(file);
   await migrate(migration);
 
@@ -67,6 +67,28 @@ test('Métricas · somente a autora da operação e sua unidade', async t => {
   assert.deepEqual(await report(['sorocaba']),[]);
   assert.deepEqual(await report(['salto'],[employee]),[]);
   const [row] = await report();
-  assert.deepEqual(row,{ subject:actor,unit:'salto',action:'Ponto importado',count:1,day:'2026-11-30',lastAt:row.lastAt });
+  assert.deepEqual(row,{ subject:actor,unit:'salto',action:'Ponto importado',area:'Ponto',count:1,day:'2026-11-30',lastAt:row.lastAt });
   assert.equal(Date.parse(row.lastAt),Date.parse('2026-12-01T02:59:59Z'));
+
+  await db.exec('reset role');
+  const record=randomUUID();
+  await db.query("insert into public.employee_records(id,unit_id,full_name,created_by,updated_by) values($1,'salto','Sigiloso',$2,$2)",[record,actor]);
+  await db.query(`insert into public.employee_vacations(id,employee_id,start_date,end_date,status,created_at,created_by,created_by_name)
+    values(gen_random_uuid(),$1,'2027-01-10','2027-01-15','pendente',now(),$2,'Sigiloso')`,[record,actor]);
+  await db.query(`update public.employee_vacations set status='aprovada',decided_at=now(),decided_by=$1,decided_by_name='Sigiloso'`,[actor]);
+  await db.exec("update public.employee_vacations set status=status");
+  await db.query(`insert into public.recruitment_vacancies(id,unit_id,title,description,status,created_at,created_by,created_by_name,updated_at,updated_by,updated_by_name)
+    select gen_random_uuid(),u,'Processo','Interno','aberto',now(),$1,'Sigiloso',now(),$1,'Sigiloso' from unnest(array['salto','sorocaba']) u`,[actor]);
+  await db.exec("update public.recruitment_vacancies set status='encerrado',closed_at=now(),updated_at=now()");
+  await db.exec("update app_private.hub_team_actions set occurred_at='2026-11-12T20:00Z' where action<>'Ponto importado'");
+  const enriched=await report();
+  assert.equal(enriched.length,6);
+  assert.equal(enriched.find(e=>e.action==='Férias aprovadas').outcome,'aprovado');
+  assert.equal(enriched.find(e=>e.action==='Vaga encerrada').area,'Recrutamento');
+  assert.ok(enriched.every(e=>e.subject===actor&&e.count===1));
+  assert.doesNotMatch(JSON.stringify(enriched),/Sigiloso|Interno|Processo/);
+  assert.deepEqual(await report(['sorocaba']),[]);
+  await db.exec("update app_private.hub_native_sessions set lease_until=now()-interval '1 minute'");
+  await db.exec("update public.recruitment_vacancies set status='aberto',closed_at=null,updated_at=now()");
+  assert.equal(await count(),6);
 });

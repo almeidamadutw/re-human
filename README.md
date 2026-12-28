@@ -125,3 +125,9 @@ A opção **Modo beta** fica no início do painel para quem tem suporte ativo no
 A partir da migração de Métricas, operações confirmadas em sessões ativas do HUB são contabilizadas por responsável, unidade, tipo de ação e dia de São Paulo. Várias linhas da mesma operação, como uma importação de ponto, contam uma vez por tipo e unidade na transação. O histórico anterior não é reconstruído. A consulta agregada requer a credencial do conector do HUB.
 
 Para validar o banco localmente, configure PGLITE_MODULE com o caminho de pglite/dist/index.js e execute `node tests/run-hub-metrics.mjs`.
+
+### Detalhamento de RH no painel de Métricas
+
+No HUB, abra **Métricas**, escolha **RE-HUMAN** e use **Distribuição** ou **Registro de ações**. As ações anteriores continuam disponíveis. A migração `20261228135000_hub_hr_activity.sql` identifica áreas como escalas, ponto, cadastro, férias, solicitações, admissão e recrutamento. As novas decisões distinguem aprovação, recusa, cancelamento, encerramento e reabertura, conforme o processo. A alteração de status substitui o evento genérico da mesma edição.
+
+O autor é quem realizou a operação em uma sessão válida do HUB com acesso à unidade. A unidade vem da operação ou do cadastro da pessoa envolvida. Nomes de candidatos e pacientes, conteúdo de documentos, justificativas e valores não integram o relatório. O registro mantém uma ação de cada tipo por transação, responsável e unidade. Importações em lote continuam sendo uma operação. O histórico começou em 23/12/2026. Não são inferidos resultados a partir do estado atual de cadastros antigos.
